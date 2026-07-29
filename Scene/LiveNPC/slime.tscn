@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://by0s82ctxtqf2"]
+
+[ext_resource type="Script" uid="uid://b3e1cq4m4r467" path="res://Codes/LiveNPCCodes/slime.gd" id="1_2d52u"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sa2ql"]
+radius = 0.99658203
+height = 1.9931641
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2d52u"]
+albedo_color = Color(0.19194517, 0.61686033, 0.6173935, 1)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2d52u"]
+radius = 1.0732422
+height = 2.1464844
+
+[node name="Slime" type="CharacterBody3D" unique_id=508226809]
+script = ExtResource("1_2d52u")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=179979177]
+transform = Transform3D(1.0292917, 0, 0, 0, 0.92316836, 0, 0, 0, 1.0740731, 0, -0.12810516, 0)
+mesh = SubResource("CapsuleMesh_sa2ql")
+surface_material_override/0 = SubResource("StandardMaterial3D_2d52u")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1773688612]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.12810516, 0)
+shape = SubResource("CapsuleShape3D_2d52u")

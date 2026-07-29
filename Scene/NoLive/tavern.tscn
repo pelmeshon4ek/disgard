@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://cnrj57fi5xglj"]
+
+[ext_resource type="Script" uid="uid://2wuatjc51l6h" path="res://Codes/WorldCodes/tavern.gd" id="1_4xy5q"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kh24r"]
+albedo_color = Color(0, 0, 0, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k053i"]
+
+[node name="Tavern" type="Area3D" unique_id=954781676]
+script = ExtResource("1_4xy5q")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1367821647]
+transform = Transform3D(1, 0, 0, 0, 2.5, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("StandardMaterial3D_kh24r")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1774548922]
+transform = Transform3D(1.1, 0, 0, 0, 2.75, 0, 0, 0, 1.1, 0, 0, 0)
+shape = SubResource("BoxShape3D_k053i")

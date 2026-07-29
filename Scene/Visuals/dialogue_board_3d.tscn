@@ -1,0 +1,71 @@
+[gd_scene format=3 uid="uid://brrax5w62nfie"]
+
+[ext_resource type="Script" uid="uid://d1vkgynjy05u5" path="res://Codes/WorldCodes/dialogue_board_3d.gd" id="1_kujb5"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_sa2ql"]
+size = Vector2(1.1, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ov4ip"]
+transparency = 1
+billboard_mode = 2
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_efxa6"]
+
+[node name="DialogueBoard3D" type="Node3D" unique_id=2087669687]
+script = ExtResource("1_kujb5")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1330406652]
+mesh = SubResource("QuadMesh_sa2ql")
+surface_material_override/0 = SubResource("StandardMaterial3D_ov4ip")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=88312342]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1247868378]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 0.1, 0, 0, 0)
+shape = SubResource("BoxShape3D_efxa6")
+
+[node name="SubViewport" type="SubViewport" parent="." unique_id=1583889580]
+unique_name_in_owner = true
+transparent_bg = true
+size = Vector2i(550, 260)
+render_target_update_mode = 4
+
+[node name="UI" type="Control" parent="SubViewport" unique_id=435291691]
+custom_minimum_size = Vector2(550, 250)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="SubViewport/UI" unique_id=1509302587]
+custom_minimum_size = Vector2(550, 260)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VboxContainer" type="VBoxContainer" parent="SubViewport/UI/PanelContainer" unique_id=980170606]
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+
+[node name="DialogueText" type="RichTextLabel" parent="SubViewport/UI/PanelContainer/VboxContainer" unique_id=1058603688]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+
+[node name="OptionsContainer" type="VBoxContainer" parent="SubViewport/UI/PanelContainer/VboxContainer" unique_id=618275741]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+size_flags_vertical = 8
+
+[node name="Button1" type="Button" parent="SubViewport/UI/PanelContainer/VboxContainer" unique_id=2145347211]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
+
+[node name="Button2" type="Button" parent="SubViewport/UI/PanelContainer/VboxContainer" unique_id=1670611524]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 25)
+layout_mode = 2
