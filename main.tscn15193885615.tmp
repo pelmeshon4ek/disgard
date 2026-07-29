@@ -1,0 +1,388 @@
+[gd_scene format=3 uid="uid://dajmxlrt5l4ii"]
+
+[ext_resource type="Script" uid="uid://bsry2glv2vc3w" path="res://player.gd" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://d3v6ddifsb7bm" path="res://damage_zone.gd" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://b5wokrqxvp8p0" path="res://feeding_zone.gd" id="3_h2yge"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sa2ql"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_efxa6"]
+bg_color = Color(0.18039216, 0, 0, 0.67058825)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.54901963, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
+bg_color = Color(0.827451, 0, 0, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
+bg_color = Color(0.9529412, 0.23921569, 0.1254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xm2m"]
+bg_color = Color(0, 0.32980222, 0.32980207, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
+bg_color = Color(0, 0.67429006, 0.6742895, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5vw27"]
+bg_color = Color(0.4099636, 0.12775666, 0.0014446204, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lquwl"]
+bg_color = Color(0.8718215, 0.3098005, 0.012918871, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4c57u"]
+bg_color = Color(0.16565639, 0.16565642, 0.1656563, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
+bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ig7tw"]
+bg_color = Color(0.48417878, 0.5941629, 0.85520464, 0.7058824)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0.9254902, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qtsop"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vsy63"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ov4ip"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+
+[node name="Main" type="Node3D" unique_id=686106711]
+
+[node name="player" type="CharacterBody3D" parent="." unique_id=1902499724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+script = ExtResource("1_ig7tw")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="player" unique_id=2141470853]
+shape = SubResource("CapsuleShape3D_sa2ql")
+
+[node name="Visuals" type="Node3D" parent="player" unique_id=261632986]
+
+[node name="Head" type="Node3D" parent="player" unique_id=132287297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.614264, -0.23699743)
+
+[node name="Camera3D" type="Camera3D" parent="player/Head" unique_id=619512281]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05914581, 0.06836307)
+
+[node name="HUD" type="CanvasLayer" parent="player" unique_id=828301040]
+
+[node name="UI_Root" type="Control" parent="player/HUD" unique_id=806103873]
+layout_mode = 3
+offset_bottom = 4.0
+
+[node name="Pricel" type="Label" parent="player/HUD/UI_Root" unique_id=2117412520]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 563.0
+offset_top = 309.0
+offset_right = 589.0
+offset_bottom = 335.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "*"
+horizontal_alignment = 1
+
+[node name="DeathMenu" type="PanelContainer" parent="player/HUD/UI_Root" unique_id=1140608568]
+custom_minimum_size = Vector2(300, 300)
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 552.0
+offset_top = 295.0
+offset_right = 592.0
+offset_bottom = 335.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_efxa6")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="player/HUD/UI_Root/DeathMenu" unique_id=861600492]
+layout_mode = 2
+
+[node name="DeathLabel" type="Label" parent="player/HUD/UI_Root/DeathMenu/VBoxContainer" unique_id=542541141]
+layout_mode = 2
+text = "ВЫ ПОГИБЛИ"
+horizontal_alignment = 1
+
+[node name="RespawnButton" type="Button" parent="player/HUD/UI_Root/DeathMenu/VBoxContainer" unique_id=222651566]
+layout_mode = 2
+text = "Возродиться"
+
+[node name="StatsContainer" type="VBoxContainer" parent="player/HUD/UI_Root" unique_id=2110362596]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 588.0
+offset_right = 339.0
+offset_bottom = 638.0
+grow_horizontal = 2
+grow_vertical = 0
+scale = Vector2(0.96, 1.0000025)
+
+[node name="HealthBar" type="ProgressBar" parent="player/HUD/UI_Root/StatsContainer" unique_id=287657519]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_h2yge")
+theme_override_styles/fill = SubResource("StyleBoxFlat_272bh")
+value = 100.0
+
+[node name="HealthText" type="Label" parent="player/HUD/UI_Root/StatsContainer/HealthBar" unique_id=1082849894]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ManaBar" type="ProgressBar" parent="player/HUD/UI_Root/StatsContainer" unique_id=398703008]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_styles/background = SubResource("StyleBoxFlat_0xm2m")
+theme_override_styles/fill = SubResource("StyleBoxFlat_1bvp3")
+value = 100.0
+
+[node name="ManaText" type="Label" parent="player/HUD/UI_Root/StatsContainer/ManaBar" unique_id=980063180]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatsContainer2" type="VBoxContainer" parent="player/HUD/UI_Root" unique_id=68666356]
+layout_mode = 0
+offset_left = 816.0
+offset_top = 584.0
+offset_right = 1144.8
+offset_bottom = 642.0
+scale = Vector2(1, 1.1200024)
+
+[node name="EatBar" type="ProgressBar" parent="player/HUD/UI_Root/StatsContainer2" unique_id=1550165766]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_styles/background = SubResource("StyleBoxFlat_5vw27")
+theme_override_styles/fill = SubResource("StyleBoxFlat_lquwl")
+value = 100.0
+
+[node name="EatText" type="Label" parent="player/HUD/UI_Root/StatsContainer2/EatBar" unique_id=231981364]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StaminaBar" type="ProgressBar" parent="player/HUD/UI_Root/StatsContainer2" unique_id=1704441013]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_4c57u")
+theme_override_styles/fill = SubResource("StyleBoxFlat_7mycd")
+value = 100.0
+
+[node name="StaminaText" type="Label" parent="player/HUD/UI_Root/StatsContainer2/StaminaBar" unique_id=863294967]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CharMenu" type="PanelContainer" parent="player/HUD/UI_Root" unique_id=1637554920]
+custom_minimum_size = Vector2(400, 500)
+layout_mode = 1
+offset_left = 384.00003
+offset_top = 64.0
+offset_right = 784.0
+offset_bottom = 564.0
+scale = Vector2(0.96, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_ig7tw")
+
+[node name="MarginContainer" type="MarginContainer" parent="player/HUD/UI_Root/CharMenu" unique_id=1290113052]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer" unique_id=1821965721]
+layout_mode = 2
+
+[node name="NameRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=102328333]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/NameRow" unique_id=185179024]
+layout_mode = 2
+
+[node name="ClassRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1927373983]
+layout_mode = 2
+
+[node name="ClassLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ClassRow" unique_id=94435801]
+layout_mode = 2
+
+[node name="ExpRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1258189423]
+layout_mode = 2
+
+[node name="ExpBar" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ExpRow" unique_id=38473657]
+layout_mode = 2
+
+[node name="StatsHeaderRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=2017027263]
+layout_mode = 2
+
+[node name="StatsHeaderLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StatsHeaderRow" unique_id=1498697652]
+layout_mode = 2
+
+[node name="StatsHeaderButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StatsHeaderRow" unique_id=2088160732]
+layout_mode = 2
+text = "+"
+
+[node name="StrRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=721480354]
+layout_mode = 2
+
+[node name="StrLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow" unique_id=1775525266]
+layout_mode = 2
+
+[node name="StrButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow" unique_id=1425582753]
+layout_mode = 2
+text = "+"
+
+[node name="PerRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1874106217]
+layout_mode = 2
+
+[node name="PerLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow" unique_id=1866598575]
+layout_mode = 2
+
+[node name="PerButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow" unique_id=155112282]
+layout_mode = 2
+text = "+"
+
+[node name="EndRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=13314471]
+layout_mode = 2
+
+[node name="EndLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow" unique_id=158678775]
+layout_mode = 2
+
+[node name="EndButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow" unique_id=1355278933]
+layout_mode = 2
+text = "+"
+
+[node name="ChaRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=891157375]
+layout_mode = 2
+
+[node name="ChaLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow" unique_id=475630889]
+layout_mode = 2
+
+[node name="ChaButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow" unique_id=662945055]
+layout_mode = 2
+text = "+"
+
+[node name="IntRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=2074137913]
+layout_mode = 2
+
+[node name="IntLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow" unique_id=1651650276]
+layout_mode = 2
+
+[node name="IntButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow" unique_id=1553687262]
+layout_mode = 2
+text = "+"
+
+[node name="LukRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1918427749]
+layout_mode = 2
+
+[node name="LukLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow" unique_id=2042840005]
+layout_mode = 2
+
+[node name="Button" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow" unique_id=444813745]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "+"
+
+[node name="AgilRow" type="HBoxContainer" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1201777024]
+layout_mode = 2
+
+[node name="AgiLabel" type="Label" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgilRow" unique_id=600672660]
+layout_mode = 2
+
+[node name="AgilButton" type="Button" parent="player/HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgilRow" unique_id=1047745018]
+layout_mode = 2
+text = "+"
+
+[node name="world" type="Node" parent="." unique_id=451789697]
+
+[node name="AreaZone" type="Node" parent="world" unique_id=312494535]
+
+[node name="DamageZone" type="Area3D" parent="world/AreaZone" unique_id=840616076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -2)
+script = ExtResource("2_0xm2m")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/AreaZone/DamageZone" unique_id=517809148]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 0)
+shape = SubResource("BoxShape3D_qtsop")
+debug_color = Color(0.9607843, 0, 0, 0.41960785)
+
+[node name="FeedingZone" type="Area3D" parent="world/AreaZone" unique_id=1286995464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 2)
+script = ExtResource("3_h2yge")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/AreaZone/FeedingZone" unique_id=958859312]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 1, 0)
+shape = SubResource("BoxShape3D_vsy63")
+debug_color = Color(1.0588765e-06, 0.6428199, 0.2882979, 0.41960785)
+
+[node name="Floor" type="StaticBody3D" parent="world" unique_id=90410605]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/Floor" unique_id=644088267]
+transform = Transform3D(15.512414, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, -1.2879769e-05, 0.021230873, 0.010045962)
+shape = SubResource("BoxShape3D_ov4ip")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="world/Floor" unique_id=1768467922]
+transform = Transform3D(15.512416, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, 5.960981e-05, -0.00013416633, -0.03602691)
+mesh = SubResource("BoxMesh_sa2ql")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="world" unique_id=1364796091]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 6.5415606, 0)

@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://wov6lik16x3f"]
+
+[ext_resource type="Script" uid="uid://cg2ca7j825515" path="res://book_pickup.gd" id="1_hir7v"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vsy63"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+
+[sub_resource type="ORMMaterial3D" id="ORMMaterial3D_qtsop"]
+
+[node name="BookPickup" type="Area3D" unique_id=96631899]
+script = ExtResource("1_hir7v")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1965541316]
+shape = SubResource("BoxShape3D_vsy63")
+debug_fill = false
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D" unique_id=1271043994]
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ORMMaterial3D_qtsop")

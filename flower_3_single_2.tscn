@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://byl2wic54hs0d"]
+
+[ext_resource type="PackedScene" uid="uid://cl6vunx65ef7u" path="res://Nature/glTF/Flower_3_Single.gltf" id="1_c2nkg"]
+
+[node name="Flower_3_Single2" unique_id=1718965499 instance=ExtResource("1_c2nkg")]
+
+[node name="Flower_3_Single" parent="." index="0" unique_id=474981162]
+transform = Transform3D(0.35, 0, 0, 0, 0.35, 0, 0, 0, 0.35, 0, 0, 0)

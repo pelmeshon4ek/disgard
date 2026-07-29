@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://cdeb8nhexl6ql"]
+
+[ext_resource type="Script" uid="uid://ckw6gp7hmh6b2" path="res://magic/magicSpells/fireball.gd" id="1_vun2w"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_ffxtb"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m4jgb"]
+albedo_color = Color(0.09744003, 0.5397755, 0.84723556, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vun2w"]
+
+[node name="water_ball" type="Area3D" unique_id=865518776]
+script = ExtResource("1_vun2w")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1760163817]
+mesh = SubResource("SphereMesh_ffxtb")
+surface_material_override/0 = SubResource("StandardMaterial3D_m4jgb")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=683976344]
+shape = SubResource("BoxShape3D_vun2w")

@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://c7ckepjknx2cf"]
+
+[ext_resource type="Shader" uid="uid://ff2pelynpuy3" path="res://new_shader_material.gdshader" id="1_cabul"]
+[ext_resource type="Texture2D" uid="uid://bmakug5ooipgr" path="res://leavesTexture01.png" id="2_4v1gg"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_cabul")
+shader_parameter/albedo_texture = ExtResource("2_4v1gg")
+shader_parameter/base_color = Color(0.23613703, 0.45312977, 0.10728454, 1)
+shader_parameter/shadow_color = Color(0.05619394, 0.13457355, 0.015222793, 1)
+shader_parameter/alpha_threshold = 0.35
+shader_parameter/use_uv2_for_leaves = false
+shader_parameter/leaf_scale = 1.0
+shader_parameter/sphere_normals_mix = 0.210000009975
+shader_parameter/normal_offset = Vector3(0, 2, 0)
+shader_parameter/wind_speed = 0.50000002375
+shader_parameter/wind_strength = 0.00400000019
+shader_parameter/wind_breathe = 0.04
+shader_parameter/transmission_intensity = 0.5830000276925
+shader_parameter/toon_threshold = 0.34700006398249994
+shader_parameter/toon_smoothness = 0.25

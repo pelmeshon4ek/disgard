@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://cwp5kjbnfjgnu"]
+
+[ext_resource type="PackedScene" uid="uid://dvre6hqarrwoq" path="res://room.tscn" id="1_jvnvg"]
+[ext_resource type="PackedScene" uid="uid://dkapra4kxuq0g" path="res://player.tscn" id="2_mjmmm"]
+[ext_resource type="Shader" uid="uid://c4dsi6u3daj00" path="res://real_world_panel.gdshader" id="3_xgl55"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_mjmmm"]
+sky_top_color = Color(0, 0, 0, 1)
+sky_horizon_color = Color(0.13343352, 0.13703945, 0.14425969, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_xgl55"]
+sky_material = SubResource("ProceduralSkyMaterial_mjmmm")
+
+[sub_resource type="Environment" id="Environment_fx4cc"]
+background_mode = 2
+sky = SubResource("Sky_xgl55")
+glow_enabled = true
+glow_intensity = 1.0
+glow_bloom = 0.2
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.02
+volumetric_fog_albedo = Color(0.06666667, 0.09411765, 0.15294118, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+size = Vector3(1, 2.8096924, 1.3616562)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mjmmm"]
+render_priority = 0
+shader = ExtResource("3_xgl55")
+shader_parameter/light_color = Color(1, 0.75, 0.4, 1)
+shader_parameter/grid_columns = 10.0
+shader_parameter/grid_rows = 30.0
+shader_parameter/light_density = 0.35
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xgl55"]
+render_priority = 0
+shader = ExtResource("3_xgl55")
+shader_parameter/light_color = Color(1, 0.75, 0.4, 1)
+shader_parameter/grid_columns = 10.0
+shader_parameter/grid_rows = 30.0
+shader_parameter/light_density = 0.35
+
+[node name="RealWorld" type="Node3D" unique_id=2055252658]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=2083895263]
+environment = SubResource("Environment_fx4cc")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1198244443]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="room" parent="." unique_id=540979450 instance=ExtResource("1_jvnvg")]
+transform = Transform3D(0.68, 0, 0, 0, 0.64, 0, 0, 0, 0.71, -5.04072, -0.29963923, 0)
+
+[node name="player" parent="." unique_id=1798750067 instance=ExtResource("2_mjmmm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.87310505, -0.2723074, -0.29925346)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=168449831]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -205.79538, 8.9904785, -0.7572174)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ShaderMaterial_mjmmm")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=2014819864]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -205.79538, 8.9904785, -201.33633)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ShaderMaterial_mjmmm")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="." unique_id=1885332399]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -205.79538, 8.9904785, 200.32242)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ShaderMaterial_mjmmm")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="." unique_id=2063755294]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -205.79538, 8.9904785, 394.94846)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ShaderMaterial_xgl55")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="." unique_id=513486183]
+transform = Transform3D(100, 0, 0, 0, 100, 0, 0, 0, 100, -205.79538, 8.9904785, -424.58597)
+mesh = SubResource("BoxMesh_sa2ql")
+surface_material_override/0 = SubResource("ShaderMaterial_mjmmm")

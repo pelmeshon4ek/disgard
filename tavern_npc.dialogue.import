@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://bma46iu4t8lge"
+path="res://.godot/imported/tavern_npc.dialogue-54db0fca2ea1bc3919508251bc4c65d0.tres"
+
+[deps]
+
+source_file="res://tavern_npc.dialogue"
+dest_files=["res://.godot/imported/tavern_npc.dialogue-54db0fca2ea1bc3919508251bc4c65d0.tres"]
+
+[params]
+
+defaults=true

@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://dvre6hqarrwoq"]
+
+[ext_resource type="PackedScene" uid="uid://cv01w77tla5pk" path="res://room.glb" id="1_88gup"]
+
+[node name="room" unique_id=540979450 instance=ExtResource("1_88gup")]
+
+[node name="wall10" parent="." index="17" unique_id=1751405660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.0020165, 0)

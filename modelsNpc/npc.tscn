@@ -1,0 +1,69 @@
+[gd_scene format=3 uid="uid://b81i30ycxmb4v"]
+
+[ext_resource type="Script" uid="uid://csnhhw5mgehpw" path="res://npc.gd" id="1_ideak"]
+[ext_resource type="Texture2D" uid="uid://b6v8kqswql0i4" path="res://Emocii/Face_default.png" id="2_ul7y6"]
+[ext_resource type="Texture2D" uid="uid://dvbae28u3tkkb" path="res://Emocii/face_surprise.png" id="3_bc6q4"]
+[ext_resource type="Texture2D" uid="uid://yklix2rdfc4q" path="res://Emocii/face_dead.png" id="4_mcvl2"]
+[ext_resource type="PackedScene" uid="uid://brrax5w62nfie" path="res://dialogue_board_3d.tscn" id="5_bc6q4"]
+[ext_resource type="PackedScene" uid="uid://biku8wqrpm7vi" path="res://entity_nameplate.tscn" id="6_mcvl2"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_ov4ip"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xxcha"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bc6q4"]
+
+[node name="NPC" type="CharacterBody3D" unique_id=1606532963 node_paths=PackedStringArray("dialogue_board") groups=["NPC"]]
+script = ExtResource("1_ideak")
+face_default = ExtResource("2_ul7y6")
+face_talk = ExtResource("3_bc6q4")
+face_surprise = ExtResource("3_bc6q4")
+face_dead = ExtResource("4_mcvl2")
+dialogue_board = NodePath("Visuals/DialogueBoard3D")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="." unique_id=192977523]
+avoidance_enabled = true
+radius = 1.4
+max_speed = 3.0
+
+[node name="Visuals" type="Node3D" parent="." unique_id=1642842472]
+
+[node name="Face" type="Sprite3D" parent="Visuals" unique_id=1991570011]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0.5, -0.5)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Visuals" unique_id=2096139438]
+mesh = SubResource("CapsuleMesh_ov4ip")
+
+[node name="CameraFocusPoint" type="Node3D" parent="Visuals" unique_id=1681649775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5119629, -0.45952356)
+
+[node name="DialogueBoard3D" parent="Visuals" unique_id=2087669687 instance=ExtResource("5_bc6q4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.2, 0)
+
+[node name="vision" type="RayCast3D" parent="Visuals" unique_id=827139813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.4)
+visible = false
+target_position = Vector3(0, 0, -2)
+
+[node name="vision_right" type="RayCast3D" parent="Visuals" unique_id=38715116]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 0, 0.5, -0.4)
+visible = false
+target_position = Vector3(0, 0, -2)
+
+[node name="vision_left" type="RayCast3D" parent="Visuals" unique_id=109855967]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 0, 0.5, -0.4)
+visible = false
+target_position = Vector3(0, 0, -2)
+
+[node name="EntityNameplate" parent="Visuals" unique_id=950789082 instance=ExtResource("6_mcvl2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2738605, 0)
+entity_name = "Безымянный"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=950423861]
+shape = SubResource("CapsuleShape3D_xxcha")
+
+[node name="InteractionArea" type="Area3D" parent="." unique_id=1477362801]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=295273996]
+transform = Transform3D(5, 0, 0, 0, 5, 0, 0, 0, 5, 0, 0, 0)
+shape = SubResource("SphereShape3D_bc6q4")
