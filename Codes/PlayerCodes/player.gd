@@ -6,6 +6,8 @@ extends CharacterBody3D
 @onready var cam_1p: Camera3D = $Head/Camera3D
 @onready var cam_3p: Camera3D = $Head/Camera3D_3P
 
+@onready var system_menu_3d: SystemMenu3D = $HUD/SystemMenu3D# Укажи правильный путь к узлу
+
 # --- Ссылка на Менеджер Магии ---
 @onready var magic_manager: Node = $MagicManager
 @onready var magic_hotbar = $HUD/UI_Root/MagicHotbar
@@ -33,30 +35,33 @@ var is_casting_magic: bool = false    # Блокировка движения н
 @onready var death_menu: PanelContainer = $HUD/UI_Root/DeathMenu
 @onready var respawn_button: Button = $HUD/UI_Root/DeathMenu/VBoxContainer/RespawnButton
 @onready var spell_book_menu: PanelContainer = $HUD/UI_Root/SpellBookMenu
-@onready var char_menu: PanelContainer = $HUD/UI_Root/CharMenu
+# --- Ссылки на меню характеристик (внутри 3D Меню Системы) ---
+@onready var char_menu: Control = $SystemMenu3D/LeftPanel/SubViewport/LeftUI
 
-# Ссылки на надписи и кнопки характеристик
-@onready var name_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/NameRow/NameLabel
-@onready var class_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ClassRow/ClassLabel
-@onready var exp_bar: ProgressBar = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ExpRow/ExpBar
-@onready var exp_text: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ExpRow/ExpBar/ExpText
-@onready var points_label: Label =$HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PointsLabel
+# Ссылки на надписи и текст
+@onready var name_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/NameRow/NameLabel
+@onready var class_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ClassRow/ClassLabel
+@onready var exp_bar: ProgressBar = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow/ExpBar
+@onready var exp_text: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow/ExpBar/ExpText
+@onready var points_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PointsLabel
 
-@onready var str_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow/StrLabel
-@onready var per_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow/PerLabel
-@onready var end_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow/EndLabel
-@onready var cha_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow/ChaLabel
-@onready var int_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow/IntLabel
-@onready var luk_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow/LukLabel
-@onready var agi_label: Label = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgiRow/AgiLabel
+# Метки характеристик
+@onready var str_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow/StrLabel
+@onready var per_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow/PerLabel
+@onready var end_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow/EndLabel
+@onready var cha_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow/ChaLabel
+@onready var int_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow/IntLabel
+@onready var luk_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow/LukLabel
+@onready var agi_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow/AgiLabel
 
-@onready var str_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow/StrButton
-@onready var per_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow/PerButton
-@onready var end_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow/EndButton
-@onready var cha_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow/ChaButton
-@onready var int_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow/IntButton
-@onready var luk_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow/LukButton
-@onready var agi_button: Button = $HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgiRow/AgiButton
+# Кнопки прокачки характеристик (+)
+@onready var str_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow/StrButton
+@onready var per_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow/PerButton
+@onready var end_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow/EndButton
+@onready var cha_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow/ChaButton
+@onready var int_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow/IntButton
+@onready var luk_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow/LukButton
+@onready var agi_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow/AgiButton
 
 # --- НАСТРОЙКИ ПОЛЕТА ---
 @export var can_fly: bool = true
@@ -392,14 +397,19 @@ func _process(_delta):
 	if is_dead: return
 	
 	if Input.is_action_just_pressed("toggle_character_menu") and not is_in_dialogue:
+		# Закрываем другие меню, если они были открыты
 		if is_spellbook_open:
 			is_spellbook_open = false
 			if spell_book_menu: spell_book_menu.visible = false
+		if is_book_open:
+			is_book_open = false
+			if book_read_menu: book_read_menu.visible = false
 			
-		is_menu_open = !is_menu_open
-		if char_menu: char_menu.visible = is_menu_open
-		if is_menu_open: update_text_menu()
-		_update_mouse_mode_for_menus()
+		# Открываем / Закрываем наше 3D Меню Системы
+		if system_menu_3d:
+			system_menu_3d.toggle(cam_1p)
+			if system_menu_3d.is_open:
+				update_text_menu() # Обновляем статы, если нужно
 		
 	if Input.is_action_just_pressed("interact") and not is_dead and not is_in_dialogue and normal_hotbar:
 		if not is_menu_open and not is_sprinting and not is_spellbook_open:
@@ -723,7 +733,7 @@ func _physics_process(delta):
 		elif cam_1p:
 			cam_1p.make_current()
 
-# --- ПРИЦЕЛИВАНИЕ И КЛИК ПО 3D ЭКРАНАМ ДИАЛОГА ---
+# --- ЕДИНЫЙ РЕЙКАСТ ПРИЦЕЛА ДЛЯ 3D-ИНТЕРФЕЙСОВ (ДИАЛОГИ И МЕНЮ СИСТЕМЫ) ---
 	var active_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 	if active_cam:
 		var space_state = get_world_3d().direct_space_state
@@ -733,10 +743,19 @@ func _physics_process(delta):
 		var result = space_state.intersect_ray(query)
 		
 		if result and result.collider:
-			var parent_board = result.collider.get_parent()
+			var collider = result.collider
+			var parent_board = collider.get_parent()
+			
+			# 1. Если целимся в диалог с НПС
 			if parent_board is DialogueBoard3D:
 				var is_clicking = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_just_pressed("interact")
 				parent_board.handle_crosshair_aim(result.position, is_clicking)
+			
+			# 2. Если целимся в 3D Меню Системы (когда оно открыто)
+			elif system_menu_3d and system_menu_3d.is_open:
+				var click_pressed = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_just_pressed("interact")
+				var click_released = Input.is_action_just_released("interact")
+				system_menu_3d.handle_crosshair_aim(collider, result.position, click_pressed, click_released)
 
 	update_ui()
 

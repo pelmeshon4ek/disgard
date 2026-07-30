@@ -11,8 +11,6 @@
 [ext_resource type="Script" uid="uid://b5wokrqxvp8p0" path="res://Codes/WorldCodes/feeding_zone.gd" id="9_iibw4"]
 [ext_resource type="Script" uid="uid://bkabyl35id2ca" path="res://Codes/WorldCodes/exp_zone.gd" id="10_6q36d"]
 [ext_resource type="Script" uid="uid://cbem00wmkpm4g" path="res://Codes/AnyGenerator/RoadNetwork3D.gd" id="11_7psnj"]
-[ext_resource type="Script" uid="uid://cxjyh2f4kxf8w" path="res://Codes/AnyGenerator/RoadRouteResource.gd" id="12_p86q3"]
-[ext_resource type="Script" uid="uid://b50skgaxo4yn" path="res://Codes/AnyGenerator/RoadStationResource.gd" id="13_okw70"]
 [ext_resource type="Script" uid="uid://bhc33sv8gmbq5" path="res://Codes/AnyGenerator/MetroPod3D.gd" id="14_h744p"]
 [ext_resource type="Script" uid="uid://bsould2yvnsm0" path="res://Codes/NPCCodes/NPCFactory.gd" id="15_2kayj"]
 [ext_resource type="Script" uid="uid://dycitvba34qqy" path="res://Codes/AnyGenerator/FactionData.gd" id="16_ocan0"]
@@ -59,122 +57,6 @@ albedo_color = Color(0.0885599, 0.0885599, 0.0885599, 1)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sa2ql"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_ov4ip"]
-
-[sub_resource type="Resource" id="Resource_w48qg"]
-script = ExtResource("13_okw70")
-station_name = "Станция1"
-station_color = Color(1, 0.3030826, 0.3593969, 0.6)
-metadata/_custom_type_script = "uid://b50skgaxo4yn"
-
-[sub_resource type="Resource" id="Resource_vivmo"]
-script = ExtResource("13_okw70")
-station_name = "Станция2"
-station_color = Color(0.51621956, 0.6522103, 0, 0.6)
-metadata/_custom_type_script = "uid://b50skgaxo4yn"
-
-[sub_resource type="Resource" id="Resource_2cqfq"]
-script = ExtResource("13_okw70")
-station_name = "Станция3"
-metadata/_custom_type_script = "uid://b50skgaxo4yn"
-
-[sub_resource type="Resource" id="Resource_yaehf"]
-script = ExtResource("13_okw70")
-station_name = "Станция4"
-station_color = Color(0.34497395, 0.203471, 0.75514954, 0.6)
-metadata/_custom_type_script = "uid://b50skgaxo4yn"
-
-[sub_resource type="Resource" id="Resource_ycdy4"]
-script = ExtResource("12_p86q3")
-route_name = "New1"
-is_loop = true
-stations = Array[ExtResource("13_okw70")]([SubResource("Resource_w48qg"), SubResource("Resource_vivmo"), SubResource("Resource_2cqfq"), SubResource("Resource_yaehf")])
-metadata/_custom_type_script = "uid://cxjyh2f4kxf8w"
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w48qg"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.3030826, 0.3593969, 0.6)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_vivmo"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2cqfq"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(1, 0.3030826, 0.3593969, 0.6)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_yaehf"]
-top_radius = 0.25
-bottom_radius = 0.25
-height = 9.062316
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_074og"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.51621956, 0.6522103, 0, 0.6)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_cegan"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_82xsv"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.51621956, 0.6522103, 0, 0.6)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_getpj"]
-top_radius = 0.25
-bottom_radius = 0.25
-height = 8.3887005
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ryguw"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.2, 0.6, 1, 0.6)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_d13ii"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1u8w0"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.2, 0.6, 1, 0.6)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_0odxb"]
-top_radius = 0.25
-bottom_radius = 0.25
-height = 8.866238
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lswn8"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.34497395, 0.203471, 0.75514954, 0.6)
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_a6jrf"]
-radius = 0.4
-height = 1.8
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xuqvo"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.34497395, 0.203471, 0.75514954, 0.6)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_qsp4k"]
-top_radius = 0.25
-bottom_radius = 0.25
-height = 8.408713
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kq58d"]
-transparency = 1
-shading_mode = 0
-albedo_color = Color(0.34497395, 0.203471, 0.75514954, 0.6)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_seu75"]
-top_radius = 0.25
-bottom_radius = 0.25
-height = 0.1960783
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_sa2ql"]
 
@@ -307,76 +189,12 @@ mesh = SubResource("BoxMesh_ov4ip")
 [node name="RoadNetwork3D" type="Node3D" parent="." unique_id=578407008]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3778381, 0)
 script = ExtResource("11_7psnj")
-routes = Array[ExtResource("12_p86q3")]([SubResource("Resource_ycdy4")])
-
-[node name="Stations" type="Node3D" parent="RoadNetwork3D" unique_id=732050252]
-
-[node name="New1" type="Node3D" parent="RoadNetwork3D/Stations" unique_id=1643964535]
-
-[node name="Станция1" type="Marker3D" parent="RoadNetwork3D/Stations/New1" unique_id=987516145]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9.062316)
-
-[node name="Mesh" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция1" unique_id=1209509171]
-material_override = SubResource("StandardMaterial3D_w48qg")
-mesh = SubResource("CapsuleMesh_vivmo")
-
-[node name="RailTo_Станция2" type="Node3D" parent="RoadNetwork3D/Stations/New1/Станция1" unique_id=352940103]
-
-[node name="RailTube" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция1/RailTo_Станция2" unique_id=509294615]
-transform = Transform3D(-1, -8.742278e-08, 3.821371e-15, 0, -4.371139e-08, -1, 8.742278e-08, -1, 4.371139e-08, 0, 0, 4.531158)
-material_override = SubResource("StandardMaterial3D_2cqfq")
-mesh = SubResource("CylinderMesh_yaehf")
-
-[node name="Станция2" type="Marker3D" parent="RoadNetwork3D/Stations/New1" unique_id=748766930]
-
-[node name="Mesh" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция2" unique_id=1097966338]
-material_override = SubResource("StandardMaterial3D_074og")
-mesh = SubResource("CapsuleMesh_cegan")
-
-[node name="RailTo_Станция3" type="Node3D" parent="RoadNetwork3D/Stations/New1/Станция2" unique_id=1119457619]
-
-[node name="RailTube" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция2/RailTo_Станция3" unique_id=781394732]
-transform = Transform3D(-4.371139e-08, 1, -4.371139e-08, 0, -4.371139e-08, -1, -1, -4.371139e-08, 1.9106855e-15, -4.1943502, 0, 0)
-material_override = SubResource("StandardMaterial3D_82xsv")
-mesh = SubResource("CylinderMesh_getpj")
-
-[node name="Станция3" type="Marker3D" parent="RoadNetwork3D/Stations/New1" unique_id=1476171898]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3887005, 0, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция3" unique_id=1188014133]
-material_override = SubResource("StandardMaterial3D_ryguw")
-mesh = SubResource("CapsuleMesh_d13ii")
-
-[node name="RailTo_Станция4" type="Node3D" parent="RoadNetwork3D/Stations/New1/Станция3" unique_id=527017549]
-
-[node name="RailTube" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция3/RailTo_Станция4" unique_id=479985525]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, -0.020012856, 0, -4.433119)
-material_override = SubResource("StandardMaterial3D_1u8w0")
-mesh = SubResource("CylinderMesh_0odxb")
-
-[node name="Станция4" type="Marker3D" parent="RoadNetwork3D/Stations/New1" unique_id=1812448056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.408713, 0, -9.051422)
-
-[node name="Mesh" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция4" unique_id=689767432]
-material_override = SubResource("StandardMaterial3D_lswn8")
-mesh = SubResource("CapsuleMesh_a6jrf")
-
-[node name="RailTo_Станция1" type="Node3D" parent="RoadNetwork3D/Stations/New1/Станция4" unique_id=1923398570]
-
-[node name="RailTube" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция4/RailTo_Станция1" unique_id=1340517177]
-transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 4.2043567, 0, 0)
-material_override = SubResource("StandardMaterial3D_xuqvo")
-mesh = SubResource("CylinderMesh_qsp4k")
-
-[node name="@MeshInstance3D@84915" type="MeshInstance3D" parent="RoadNetwork3D/Stations/New1/Станция4/RailTo_Станция1" unique_id=1183504270]
-transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 8.408713, 0, -0.09803963)
-material_override = SubResource("StandardMaterial3D_kq58d")
-mesh = SubResource("CylinderMesh_seu75")
 
 [node name="ChuhChuh" type="Node3D" parent="." unique_id=1279571986]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4507289, -8.062986)
 script = ExtResource("14_h744p")
 speed = 3.0
+route_name = "New3"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ChuhChuh" unique_id=1953083322]
 mesh = SubResource("CapsuleMesh_sa2ql")
@@ -386,38 +204,39 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.418215, 2.6402607, -21.31
 script = ExtResource("15_2kayj")
 factions = Array[ExtResource("16_ocan0")]([SubResource("Resource_1u8w0")])
 
-[node name="Base" type="Node3D" parent="NPCFactory" unique_id=951402577]
+[node name="Base" type="Node3D" parent="NPCFactory" unique_id=1849723435]
 
-[node name="NPC" parent="NPCFactory/Base" unique_id=2036286332 instance=ExtResource("6_raf6a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3995216, 0, 0)
+[node name="NPC" parent="NPCFactory/Base" unique_id=1049136171 instance=ExtResource("6_raf6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4785213, 0, 0)
 face_happy = ExtResource("17_iu3cu")
 face_sad = ExtResource("18_h50rn")
 face_angry = ExtResource("19_yajxs")
 face_mmm = ExtResource("20_21ynh")
 
-[node name="@CharacterBody3D@145413" parent="NPCFactory/Base" unique_id=1996558432 instance=ExtResource("6_raf6a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7531999, 0, 2.318111)
+[node name="@CharacterBody3D@39958" parent="NPCFactory/Base" unique_id=1456612139 node_paths=PackedStringArray("target") instance=ExtResource("6_raf6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2003981, 0, 3.6944456)
+target = NodePath("../../../ChuhChuh")
 face_happy = ExtResource("17_iu3cu")
 face_sad = ExtResource("18_h50rn")
 face_angry = ExtResource("19_yajxs")
 face_mmm = ExtResource("20_21ynh")
 
-[node name="@CharacterBody3D@145416" parent="NPCFactory/Base" unique_id=2063459459 instance=ExtResource("6_raf6a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3917553, 0, 1.737712)
+[node name="@CharacterBody3D@39961" parent="NPCFactory/Base" unique_id=1537730211 instance=ExtResource("6_raf6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.085418, 0, 2.2416873)
 face_happy = ExtResource("17_iu3cu")
 face_sad = ExtResource("18_h50rn")
 face_angry = ExtResource("19_yajxs")
 face_mmm = ExtResource("20_21ynh")
 
-[node name="@CharacterBody3D@145419" parent="NPCFactory/Base" unique_id=185786543 instance=ExtResource("6_raf6a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8636984, 0, -1.3540561)
+[node name="@CharacterBody3D@39964" parent="NPCFactory/Base" unique_id=1495308218 instance=ExtResource("6_raf6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6358916, 0, -1.1885449)
 face_happy = ExtResource("17_iu3cu")
 face_sad = ExtResource("18_h50rn")
 face_angry = ExtResource("19_yajxs")
 face_mmm = ExtResource("20_21ynh")
 
-[node name="@CharacterBody3D@145422" parent="NPCFactory/Base" unique_id=1737182118 instance=ExtResource("6_raf6a")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.019284, 0, -3.1370335)
+[node name="@CharacterBody3D@39967" parent="NPCFactory/Base" unique_id=1782345496 instance=ExtResource("6_raf6a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91127133, 0, -2.8046048)
 face_happy = ExtResource("17_iu3cu")
 face_sad = ExtResource("18_h50rn")
 face_angry = ExtResource("19_yajxs")

@@ -10,6 +10,7 @@ transparency = 1
 billboard_mode = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_efxa6"]
+size = Vector3(1.1, 1.1, 0.1)
 
 [node name="DialogueBoard3D" type="Node3D" unique_id=2087669687]
 script = ExtResource("1_kujb5")
@@ -21,7 +22,6 @@ surface_material_override/0 = SubResource("StandardMaterial3D_ov4ip")
 [node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=88312342]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1247868378]
-transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 0.1, 0, 0, 0)
 shape = SubResource("BoxShape3D_efxa6")
 
 [node name="SubViewport" type="SubViewport" parent="." unique_id=1583889580]

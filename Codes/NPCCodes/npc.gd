@@ -54,6 +54,9 @@ var _is_player_near: bool = false
 var _out_of_range_timer: float = 0.0
 
 func _ready() -> void:
+	
+	add_to_group("npcs") 
+	
 	set_emotion(Emotion.DEFAULT)
 	
 	if dialogue_board:
@@ -277,7 +280,43 @@ func _reset_wobble(delta: float) -> void:
 	visuals.rotation.z = lerp(visuals.rotation.z, 0.0, delta * 15.0)
 	visuals.rotation.x = lerp(visuals.rotation.x, 0.0, delta * 15.0)
 
+# Запоминает принудительную эмоцию ивента (-1 означает, что ивента нет)
+var event_emotion_override: int = -1
+
+## Назначение эмоции от Искина (держится на всё время ивента)
+func apply_event_action(action_name: String) -> void:
+	match action_name.to_upper():
+		"HAPPY", "SHOPPING", "PARTY", "DRINKING":
+			event_emotion_override = Emotion.HAPPY
+		"ANGRY", "FIGHT":
+			event_emotion_override = Emotion.ANGRY
+		"SAD", "CRYING":
+			event_emotion_override = Emotion.SAD
+		"SURPRISE", "PRAYING":
+			event_emotion_override = Emotion.SURPRISE
+		"MMM":
+			event_emotion_override = Emotion.MMM
+		"DEAD":
+			event_emotion_override = Emotion.DEAD
+		_:
+			event_emotion_override = -1
+
+	if event_emotion_override != -1:
+		set_emotion(event_emotion_override as Emotion)
+
+
+## Сброс ивентовой эмоции обратно на дефолт
+func clear_event_action() -> void:
+	event_emotion_override = -1
+	set_emotion(Emotion.DEFAULT)
+
+
+## Главная функция установки эмоции (защищена от сброса во время ивента)
 func set_emotion(emotion: Emotion) -> void:
+	# Если идет ивент, а код движения пытается поставить DEFAULT — сохраняем эмоцию ивента!
+	if event_emotion_override != -1 and emotion == Emotion.DEFAULT:
+		emotion = event_emotion_override as Emotion
+
 	match emotion:
 		Emotion.DEFAULT:
 			face.texture = face_default

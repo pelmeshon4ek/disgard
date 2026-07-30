@@ -201,7 +201,13 @@ func _clear_roofs() -> void:
 
 func _clear_pavement_foundation() -> void:
 	_atomic_clear_container("PavementContainer")
-
+	
+func _ready() -> void:
+	add_to_group("city_generator")
+	
+	# Если город/дороги уже сгенерированы в редакторе, при запуске игры воссоздаем граф AStar
+	if not road_nodes_dict.is_empty():
+		_build_navigation_graph()	
 
 # ==============================================================================
 # ШАГ 1: ГЕНЕРАЦИЯ СТЕН
@@ -394,6 +400,7 @@ func _generate_street_grid_from_blocks() -> void:
 			road_nodes_dict[cell] = _grid_to_world(cell, start_pos)
 
 	_build_roads_mesh()
+	_build_navigation_graph()
 
 
 func _can_fit_block_with_street_margin(start_cell: Vector2i, w: int, h: int) -> bool:
@@ -660,6 +667,7 @@ func _build_roads_mesh() -> void:
 	add_child(root)
 	_set_owner(root, _get_scene_root())
 
+	# 1. Строим покрытие мостовой (1 меш)
 	var road_st = SurfaceTool.new()
 	road_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var road_tile_size = Vector3(grid_cell_size * 1.02, 0.04, grid_cell_size * 1.02)
@@ -672,21 +680,43 @@ func _build_roads_mesh() -> void:
 	r_mat.albedo_color = road_color
 	_commit_flat_mesh(road_st, r_mat, "RoadsGroundMesh", root, false)
 
+	# 2. Отрисовываем ВСЕ оранжевые рельсы В 1 ЕДИНЫЙ МЕШ (Оптимизация!)
 	if show_debug_rays:
-		var ray_mat = StandardMaterial3D.new()
-		ray_mat.albedo_color = Color(1.0, 0.35, 0.0)
-		ray_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var ray_st = SurfaceTool.new()
+		ray_st.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 		for grid_pos in road_nodes_dict.keys():
 			var current_pos = road_nodes_dict[grid_pos] as Vector3
 
 			var right_key = grid_pos + Vector2i(1, 0)
 			if road_nodes_dict.has(right_key):
-				_spawn_ray_cylinder(current_pos, road_nodes_dict[right_key], ray_mat, root)
+				_add_ray_cylinder_to_st(current_pos, road_nodes_dict[right_key], ray_st)
 
 			var down_key = grid_pos + Vector2i(0, 1)
 			if road_nodes_dict.has(down_key):
-				_spawn_ray_cylinder(current_pos, road_nodes_dict[down_key], ray_mat, root)
+				_add_ray_cylinder_to_st(current_pos, road_nodes_dict[down_key], ray_st)
+
+		var ray_mat = StandardMaterial3D.new()
+		ray_mat.albedo_color = Color(1.0, 0.35, 0.0)
+		ray_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+		_commit_flat_mesh(ray_st, ray_mat, "DebugRailsMesh", root, false)
+
+
+# Вспомогательная функция сборки оранжевого цилиндра в общий SurfaceTool
+func _add_ray_cylinder_to_st(from: Vector3, to: Vector3, st: SurfaceTool) -> void:
+	var dist = from.distance_to(to)
+	if dist < 0.2: return
+
+	var center_p = (from + to) / 2.0 + Vector3(0, 0.3, 0)
+	var dir = (to - from).normalized()
+	if dir.length_squared() < 0.001: return
+
+	var angle = atan2(dir.x, dir.z)
+	var radius = ray_rail_thickness / 2.0
+
+	# Рисуем простой 4-гранный брус/цилиндр для рельса
+	_add_rotated_box(center_p, Vector3(radius * 2.0, radius * 2.0, dist), angle, st)
 
 
 func _spawn_ray_cylinder(from: Vector3, to: Vector3, mat: Material, parent: Node) -> void:
@@ -827,3 +857,113 @@ func _get_scene_root() -> Node:
 		var ei = Engine.get_singleton("EditorInterface")
 		if ei: return ei.get_edited_scene_root()
 	return get_tree().current_scene if get_tree() else null
+
+# ==============================================================================
+# НАВИГАЦИЯ И КЛЮЧЕВЫЕ СТАНЦИИ
+# ==============================================================================
+var astar: AStar3D = AStar3D.new()
+var key_stations: Dictionary = {} # Хранит станции: "MARKET": Vector3, "GUILD": Vector3 и т.д.
+
+# ==============================================================================
+# ПОСТРОЕНИЕ ГРАФА ASTAR3D И КЛЮЧЕВЫХ СТАНЦИЙ
+# ==============================================================================
+func _build_navigation_graph() -> void:
+	astar.clear()
+	key_stations.clear()
+
+	if road_nodes_dict.is_empty():
+		return
+
+	# 1. Добавляем все клетки дорог как точки в AStar3D
+	for grid_pos in road_nodes_dict.keys():
+		var point_id = _grid_pos_to_id(grid_pos)
+		var world_pos = road_nodes_dict[grid_pos] as Vector3
+		astar.add_point(point_id, world_pos)
+
+	# 2. Соединяем соседние клетки (создаем рельсы для поиска путей)
+	for grid_pos in road_nodes_dict.keys():
+		var current_id = _grid_pos_to_id(grid_pos)
+
+		var neighbors = [
+			grid_pos + Vector2i(1, 0),
+			grid_pos + Vector2i(-1, 0),
+			grid_pos + Vector2i(0, 1),
+			grid_pos + Vector2i(0, -1)
+		]
+
+		for n_pos in neighbors:
+			if road_nodes_dict.has(n_pos):
+				var neighbor_id = _grid_pos_to_id(n_pos)
+				if not astar.are_points_connected(current_id, neighbor_id):
+					astar.connect_points(current_id, neighbor_id)
+
+	# 3. Размечаем Ключевые Станции
+	_register_key_stations()
+	print("CityGenerator3D: Граф AStar3D построен! Точек: ", astar.get_point_count(), " Станций: ", key_stations.size())
+
+
+# Преобразование Vector2i координаты сетки в уникальный ID для AStar
+func _grid_pos_to_id(grid_pos: Vector2i) -> int:
+	return grid_pos.x + grid_pos.y * 10000
+
+
+# Автоматическая разметка Ключевых Станций в городе
+func _register_key_stations() -> void:
+	# Станция: Мэрия / Гильдия
+	for b in generated_blocks:
+		if b.is_town_hall:
+			key_stations["GUILD"] = b.world_pos
+			break
+
+	# Станция: Рынок (Центр площади PLAZA)
+	if not road_nodes_dict.is_empty():
+		var center_grid = Vector2i(grid_cols / 2, grid_rows / 2)
+		if road_nodes_dict.has(center_grid):
+			key_stations["MARKET"] = road_nodes_dict[center_grid]
+
+	# Станции: Ворота города
+	for i in range(gate_positions.size()):
+		key_stations["GATE_" + str(i + 1)] = gate_positions[i]
+
+	# Станции: Жилые кварталы (берем случайные блоки)
+	var residential_count = 0
+	for b in generated_blocks:
+		if not b.is_town_hall and randf() < 0.2:
+			residential_count += 1
+			key_stations["HOUSE_" + str(residential_count)] = b.world_pos
+
+# Поиск маршрута между двумя мировыми точками Vector3
+func get_route_between_positions(from_pos: Vector3, to_pos: Vector3) -> Array[Vector3]:
+	if astar.get_point_count() == 0:
+		return []
+
+	var start_id = astar.get_closest_point(from_pos)
+	var end_id = astar.get_closest_point(to_pos)
+
+	return astar.get_point_path(start_id, end_id)
+
+
+# Поиск маршрута между Ключевыми Станциями по имени (например, "MARKET" -> "GUILD")
+func get_route_between_key_stations(from_key: String, to_key: String) -> Array[Vector3]:
+	if not key_stations.has(from_key) or not key_stations.has(to_key):
+		print("CityGenerator3D: Станции не найдены: ", from_key, " или ", to_key)
+		return []
+
+	return get_route_between_positions(key_stations[from_key], key_stations[to_key])
+
+
+# Случайный маршрут по улицам города (с авто-проверкой графа)
+func get_random_street_route(_point_count: int = 8) -> Array[Vector3]:
+	if astar.get_point_count() < 2:
+		if not road_nodes_dict.is_empty():
+			_build_navigation_graph()
+			
+		if astar.get_point_count() < 2:
+			print("CityGenerator3D: Не удалось построить маршрут, граф пуст!")
+			return []
+
+	var all_ids = astar.get_point_ids()
+	var start_id = all_ids[randi() % all_ids.size()]
+	var end_id = all_ids[randi() % all_ids.size()]
+
+	return astar.get_point_path(start_id, end_id)
