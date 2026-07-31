@@ -1,14 +1,15 @@
 extends Node3D
 class_name SystemMenu3D
 
-@export_group("Настройки Движения")
-## Скорость плавного следования за игроком
-@export var follow_speed: float = 6.0
-## Дистанция от глаз игрока до центрального меню
+signal stat_upgrade_requested(stat_name: String)
+
+@export_group("Настройки Позиционирования")
+## Дистанция от глаз игрока до меню
 @export var distance_from_camera: float = 1.8
 ## Смещение по высоте относительно глаз
 @export var height_offset: float = -0.1
 
+# Ссылки на панели
 @onready var left_viewport: SubViewport = $LeftPanel/SubViewport
 @onready var left_mesh: MeshInstance3D = $LeftPanel/MeshInstance3D
 
@@ -18,12 +19,24 @@ class_name SystemMenu3D
 @onready var right_viewport: SubViewport = $RightPanel/SubViewport
 @onready var right_mesh: MeshInstance3D = $RightPanel/MeshInstance3D
 
+# Ссылка на 2D UI внутри левого Viewport
+@onready var left_ui: LeftUI = $LeftPanel/SubViewport/LeftUI
+
 var is_open: bool = false
 var target_camera: Camera3D
+var is_aiming_at_panel: bool = false
 
 func _ready() -> void:
 	hide()
 	_setup_materials.call_deferred()
+	
+	if left_ui:
+		if not left_ui.stat_upgrade_requested.is_connected(_on_left_ui_stat_upgrade):
+			left_ui.stat_upgrade_requested.connect(_on_left_ui_stat_upgrade)
+
+func _on_left_ui_stat_upgrade(stat_name: String) -> void:
+	print("2. Перехвачено в SystemMenu3D: ", stat_name)
+	stat_upgrade_requested.emit(stat_name)
 
 func _setup_materials() -> void:
 	_apply_viewport_material(left_mesh, left_viewport)
@@ -40,13 +53,21 @@ func _apply_viewport_material(mesh_inst: MeshInstance3D, viewport: SubViewport) 
 	mat.albedo_texture = viewport.get_texture()
 	mesh_inst.material_override = mat
 
+# --- ОТКРЫТИЕ И ЗАКРЫТИЕ ---
 func open(cam: Camera3D) -> void:
 	if not cam: return
 	target_camera = cam
 	is_open = true
-	show()
 	_snap_to_camera()
-
+	
+	# Сжимаем меню в крошечную точку
+	scale = Vector3(0.001, 0.001, 0.001)
+	show()
+	
+	# Плавно раскрываем с эффектом лёгкой пружины (TRANS_BACK)
+	var tween = create_tween().set_parallel(true)
+	tween.tween_property(self, "scale", Vector3.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	
 func close() -> void:
 	is_open = false
 	hide()
@@ -57,51 +78,77 @@ func toggle(cam: Camera3D) -> void:
 	else:
 		open(cam)
 
+# Встает перед камерой в момент вызова
 func _snap_to_camera() -> void:
 	if not target_camera: return
-	var cam_transform = target_camera.global_transform
-	var forward = -cam_transform.basis.z.normalized()
 	
+	# 1. Принудительно обновляем кадр камеры, чтобы убрать задержку микросекунд при повороте
+	target_camera.force_update_transform()
+	var cam_gt = target_camera.global_transform
+	
+	# 2. Берем направление взгляда, полностью очищенное от наклона головы
+	var forward = -cam_gt.basis.z
+	forward.y = 0.0 # Только горизонталь
+	
+	if forward.length_squared() < 0.001:
+		forward = Vector3.FORWARD
+	else:
+		forward = forward.normalized()
+		
+	# 3. Спавним ровно перед игроком
 	global_position = target_camera.global_position + forward * distance_from_camera + Vector3(0, height_offset, 0)
 	
+	# 4. Поворачиваем строго лицом к игроку
 	var look_target = target_camera.global_position
 	look_target.y = global_position.y
 	look_at(look_target, Vector3.UP)
 	rotate_object_local(Vector3.UP, PI)
 
-func _process(delta: float) -> void:
-	if not is_open or not target_camera: return
+# В _process больше нет непрерывного вращения!
+func _process(_delta: float) -> void:
+	pass
+
+# --- ПЕРЕДАЧА ДАННЫХ В 2D UI ---
+func update_player_stats(data: Dictionary) -> void:
+	if left_ui and left_ui.has_method("update_stats_ui"):
+		left_ui.update_stats_ui(data)
+
+var current_hovered_viewport: SubViewport
+var current_hovered_mouse_2d: Vector2
+
+# --- ПРЯМАЯ ПЕРЕДАЧА СКРОЛЛА В ТУ ПАНЕЛЬ, НА КОТОРУЮ СМОТРИТ ПРИЦЕЛ ---
+func handle_scroll_input(button_index: MouseButton) -> void:
+	if not is_aiming_at_panel: return
 	
-	# Вычисляем идеальную позицию перед камерой
-	var cam_transform = target_camera.global_transform
-	var forward = -cam_transform.basis.z.normalized()
-	var target_pos = target_camera.global_position + forward * distance_from_camera + Vector3(0, height_offset, 0)
-	
-	# Плавное движение позиции (Lerp)
-	global_position = global_position.lerp(target_pos, delta * follow_speed)
-	
-	# Плавный поворот лицевой стороной к игроку (только по оси Y)
-	var look_target = target_camera.global_position
-	look_target.y = global_position.y
-	
-	if global_position.distance_squared_to(look_target) > 0.001:
-		var target_basis = Transform3D().looking_at(look_target - global_position, Vector3.UP).basis.rotated(Vector3.UP, PI)
-		global_transform.basis = global_transform.basis.slerp(target_basis, delta * follow_speed)
-		
-		## Вызывается каждый кадр из player.gd, когда меню открыто
+	# Вызываем прямой скролл в левом UI!
+	if left_ui and left_ui.has_method("scroll_menu"):
+		if button_index == MOUSE_BUTTON_WHEEL_UP:
+			left_ui.scroll_menu(true)  # Вверх
+		elif button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			left_ui.scroll_menu(false) # Вниз
+
+# --- ОБРАБОТКА ПРИЦЕЛА В 3D ---
 func handle_crosshair_aim(hit_collider: Object, hit_position: Vector3, is_click_just_pressed: bool, is_click_released: bool) -> void:
-	if not is_open or not hit_collider: return
+	if not is_open or not hit_collider:
+		is_aiming_at_panel = false
+		current_hovered_viewport = null
+		return
 	
-	# Определяем, на какую из 3-х панелей указывает прицел
 	var panel_data = _get_panel_data_by_collider(hit_collider)
-	if panel_data.is_empty(): return
+	is_aiming_at_panel = not panel_data.is_empty()
+	if not is_aiming_at_panel:
+		current_hovered_viewport = null
+		return
 	
 	var mesh_inst: MeshInstance3D = panel_data.mesh
 	var viewport: SubViewport = panel_data.viewport
 	
 	if not mesh_inst or not viewport or not (mesh_inst.mesh is QuadMesh): return
 	
-	# 1. Считаем UV-координаты попадания (от 0.0 до 1.0)
+	# Запоминаем текущий Viewport под прицелом
+	current_hovered_viewport = viewport
+	
+	# 1. Считаем UV-координаты
 	var cur_mesh_size = mesh_inst.mesh.size
 	var local_hit = mesh_inst.global_transform.affine_inverse() * hit_position
 	var u = (local_hit.x / cur_mesh_size.x) + 0.5
@@ -110,21 +157,21 @@ func handle_crosshair_aim(hit_collider: Object, hit_position: Vector3, is_click_
 	u = clamp(u, 0.0, 1.0)
 	v = clamp(v, 0.0, 1.0)
 	
-	# 2. Переводим UV в 2D-пиксели SubViewport'а
+	# 2. 2D пиксели
 	var vp_size = Vector2(viewport.size)
-	var mouse_2d = Vector2(u * vp_size.x, v * vp_size.y)
+	current_hovered_mouse_2d = Vector2(u * vp_size.x, v * vp_size.y)
 	
-	# 3. Передаем движение "мыши" (чтобы работали ховеры, подсветка кнопок и подсказки)
+	# 3. Движение мыши
 	var motion_event = InputEventMouseMotion.new()
-	motion_event.position = mouse_2d
-	motion_event.global_position = mouse_2d
+	motion_event.position = current_hovered_mouse_2d
+	motion_event.global_position = current_hovered_mouse_2d
 	viewport.push_input(motion_event)
 	
-	# 4. Передаем настоящие клики ЛКМ
+	# 4. Клики ЛКМ
 	if is_click_just_pressed:
-		_send_mouse_button(viewport, mouse_2d, MOUSE_BUTTON_LEFT, true)
+		_send_mouse_button(viewport, current_hovered_mouse_2d, MOUSE_BUTTON_LEFT, true)
 	elif is_click_released:
-		_send_mouse_button(viewport, mouse_2d, MOUSE_BUTTON_LEFT, false)
+		_send_mouse_button(viewport, current_hovered_mouse_2d, MOUSE_BUTTON_LEFT, false)
 
 func _send_mouse_button(viewport: SubViewport, pos: Vector2, button_index: MouseButton, pressed: bool) -> void:
 	var btn_event = InputEventMouseButton.new()

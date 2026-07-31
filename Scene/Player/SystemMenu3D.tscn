@@ -1,11 +1,15 @@
 [gd_scene format=3 uid="uid://ds57hn46yo0iu"]
 
 [ext_resource type="Script" uid="uid://cl52gh1vm3o6v" path="res://Scene/Player/SystemMenu3D.gd" id="1_hxw8o"]
+[ext_resource type="Script" uid="uid://cm0kl110ylavs" path="res://Scene/Player/left_ui.gd" id="2_h0ixl"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_4gios"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_sa2ql"]
 size = Vector3(1, 1, 0.1)
+
+[sub_resource type="Theme" id="Theme_h0ixl"]
+default_font_size = 40
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hxw8o"]
 
@@ -26,12 +30,15 @@ size = Vector3(1, 1, 0.1)
 script = ExtResource("1_hxw8o")
 
 [node name="LeftPanel" type="Node3D" parent="." unique_id=1485158202]
-transform = Transform3D(0.6928203, 0, 0.5, 0, 1, 0, -0.4, 0, 0.8660254, -1, 0, 0)
+transform = Transform3D(0.6928203, 0, 0.5, 0, 1, 0, -0.4, 0, 0.8660254, -0.83, 0, -0.06)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="LeftPanel" unique_id=405358923]
+layers = 128
 mesh = SubResource("QuadMesh_4gios")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="LeftPanel" unique_id=1079755516]
+collision_layer = 128
+collision_mask = 128
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LeftPanel/StaticBody3D" unique_id=1479471847]
 shape = SubResource("BoxShape3D_sa2ql")
@@ -47,6 +54,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_h0ixl")
+script = ExtResource("2_h0ixl")
 
 [node name="PanelContainer" type="PanelContainer" parent="LeftPanel/SubViewport/LeftUI" unique_id=1042825158]
 layout_mode = 1
@@ -63,34 +72,42 @@ theme_override_constants/margin_top = 15
 theme_override_constants/margin_right = 25
 theme_override_constants/margin_bottom = 15
 
-[node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer" unique_id=70839088]
+[node name="ScrollContainer" type="ScrollContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer" unique_id=1412532648]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 100)
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer" unique_id=70839088]
 custom_minimum_size = Vector2(500, 700)
 layout_mode = 2
 
-[node name="NameRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=761534016]
+[node name="StatsDisplay" type="RichTextLabel" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=540156983]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
+
+[node name="ClassRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=755772933]
 layout_mode = 2
 
-[node name="NameLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/NameRow" unique_id=319765720]
+[node name="ClassLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ClassRow" unique_id=1891452330]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="ClassRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=755772933]
+[node name="ExpRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=15184381]
 layout_mode = 2
 
-[node name="ClassLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ClassRow" unique_id=1891452330]
-layout_mode = 2
-
-[node name="ExpRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=15184381]
-layout_mode = 2
-
-[node name="ExpBar" type="ProgressBar" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow" unique_id=479367340]
-custom_minimum_size = Vector2(0, 20)
+[node name="ExpBar" type="ProgressBar" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ExpRow" unique_id=479367340]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(700, 20)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/background = SubResource("StyleBoxFlat_hxw8o")
 theme_override_styles/fill = SubResource("StyleBoxFlat_h0ixl")
 show_percentage = false
 
-[node name="ExpText" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow/ExpBar" unique_id=1067615069]
+[node name="ExpText" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ExpRow/ExpBar" unique_id=1067615069]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -105,90 +122,115 @@ grow_horizontal = 2
 grow_vertical = 2
 scale = Vector2(0.93698084, 0.8886578)
 
-[node name="StatsHeaderRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1795673036]
+[node name="StatsHeaderRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1795673036]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StrRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=855130928]
+[node name="StrRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=855130928]
 layout_mode = 2
 
-[node name="StrLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow" unique_id=299321536]
+[node name="StrLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/StrRow" unique_id=299321536]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="StrButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow" unique_id=288342420]
-layout_mode = 2
-text = "+"
-
-[node name="PerRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1334110738]
-layout_mode = 2
-
-[node name="PerLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow" unique_id=1380110770]
-layout_mode = 2
-
-[node name="PerButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow" unique_id=286319675]
+[node name="StrButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/StrRow" unique_id=288342420]
+unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="EndRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1231516116]
+[node name="PerRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1334110738]
 layout_mode = 2
 
-[node name="EndLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow" unique_id=1376351231]
+[node name="PerLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/PerRow" unique_id=1380110770]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EndButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow" unique_id=480101070]
-layout_mode = 2
-text = "+"
-
-[node name="ChaRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=1484593221]
-layout_mode = 2
-
-[node name="ChaLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow" unique_id=849610882]
-layout_mode = 2
-
-[node name="ChaButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow" unique_id=179725003]
+[node name="PerButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/PerRow" unique_id=286319675]
+unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="IntRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=195939918]
+[node name="EndRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1231516116]
 layout_mode = 2
 
-[node name="IntLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow" unique_id=18571374]
+[node name="EndLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/EndRow" unique_id=1376351231]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="IntButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow" unique_id=1571998727]
+[node name="EndButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/EndRow" unique_id=480101070]
+unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="LukRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=514485976]
+[node name="ChaRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1484593221]
 layout_mode = 2
 
-[node name="LukLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow" unique_id=1066888926]
+[node name="ChaLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ChaRow" unique_id=849610882]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="LukButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow" unique_id=561383576]
+[node name="ChaButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ChaRow" unique_id=179725003]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="IntRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=195939918]
+layout_mode = 2
+
+[node name="IntLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/IntRow" unique_id=18571374]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="IntButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/IntRow" unique_id=1571998727]
+unique_name_in_owner = true
+layout_mode = 2
+text = "+"
+
+[node name="LukRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=514485976]
+layout_mode = 2
+
+[node name="LukLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/LukRow" unique_id=1066888926]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="LukButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/LukRow" unique_id=561383576]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 0
 text = "+"
 
-[node name="AgiRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=637536045]
+[node name="AgiRow" type="HBoxContainer" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=637536045]
 layout_mode = 2
 
-[node name="AgiLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow" unique_id=2048916666]
+[node name="AgiLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/AgiRow" unique_id=2048916666]
+unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AgiButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow" unique_id=539407273]
+[node name="AgiButton" type="Button" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/AgiRow" unique_id=539407273]
+unique_name_in_owner = true
 layout_mode = 2
 text = "+"
 
-[node name="PointsLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer" unique_id=2057230361]
+[node name="PointsLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=2057230361]
+unique_name_in_owner = true
 layout_mode = 2
+
+[node name="WalletDisplay" type="RichTextLabel" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=802577272]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
 
 [node name="CenterPanel" type="Node3D" parent="." unique_id=1715612842]
 transform = Transform3D(0.8, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.28)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="CenterPanel" unique_id=866968704]
+layers = 128
 mesh = SubResource("QuadMesh_hxw8o")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="CenterPanel" unique_id=1764464427]
+collision_layer = 128
+collision_mask = 128
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="CenterPanel/StaticBody3D" unique_id=1971527275]
 shape = SubResource("BoxShape3D_ov4ip")
@@ -217,12 +259,15 @@ grow_vertical = 2
 layout_mode = 2
 
 [node name="RightPanel" type="Node3D" parent="." unique_id=1641495629]
-transform = Transform3D(0.6928203, 0, -0.5, 0, 1, 0, 0.4, 0, 0.8660254, 1, 0, 0)
+transform = Transform3D(0.6928203, 0, -0.5, 0, 1, 0, 0.4, 0, 0.8660254, 0.83, 0, -0.06)
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="RightPanel" unique_id=1076923168]
+layers = 128
 mesh = SubResource("QuadMesh_h0ixl")
 
 [node name="StaticBody3D" type="StaticBody3D" parent="RightPanel" unique_id=1500017019]
+collision_layer = 128
+collision_mask = 128
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="RightPanel/StaticBody3D" unique_id=80985042]
 shape = SubResource("BoxShape3D_vsy63")

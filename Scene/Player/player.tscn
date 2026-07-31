@@ -76,19 +76,6 @@ bg_color = Color(0.16565639, 0.16565642, 0.1656563, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
 bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ig7tw"]
-bg_color = Color(0.48417878, 0.5941629, 0.85520464, 0.7058824)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0, 0, 0.9254902, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kek77"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dg77c"]
-bg_color = Color(0.29297987, 0.7096179, 0, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ycdy4"]
 bg_color = Color(0, 0, 0, 1)
 
@@ -348,149 +335,6 @@ offset_right = 20.0
 offset_bottom = 11.5
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="CharMenu" type="PanelContainer" parent="HUD/UI_Root" unique_id=719915204]
-visible = false
-custom_minimum_size = Vector2(600, 700)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = -250.0
-offset_right = 200.0
-offset_bottom = 250.0
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(0.96, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_ig7tw")
-
-[node name="MarginContainer" type="MarginContainer" parent="HUD/UI_Root/CharMenu" unique_id=1898998581]
-layout_mode = 2
-theme_override_constants/margin_left = 25
-theme_override_constants/margin_top = 15
-theme_override_constants/margin_right = 25
-theme_override_constants/margin_bottom = 15
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer" unique_id=657955993]
-layout_mode = 2
-
-[node name="NameRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=726463049]
-layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/NameRow" unique_id=326565955]
-layout_mode = 2
-
-[node name="ClassRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=301123867]
-layout_mode = 2
-
-[node name="ClassLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ClassRow" unique_id=1600903354]
-layout_mode = 2
-
-[node name="ExpRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1175846526]
-layout_mode = 2
-
-[node name="ExpBar" type="ProgressBar" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ExpRow" unique_id=2105474215]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/background = SubResource("StyleBoxFlat_kek77")
-theme_override_styles/fill = SubResource("StyleBoxFlat_dg77c")
-show_percentage = false
-
-[node name="ExpText" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ExpRow/ExpBar" unique_id=2130660701]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-scale = Vector2(0.93698084, 0.8886578)
-
-[node name="StatsHeaderRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=55195011]
-layout_mode = 2
-
-[node name="StrRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1027468231]
-layout_mode = 2
-
-[node name="StrLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow" unique_id=1182238821]
-layout_mode = 2
-
-[node name="StrButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/StrRow" unique_id=1454278630]
-layout_mode = 2
-text = "+"
-
-[node name="PerRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=1779599321]
-layout_mode = 2
-
-[node name="PerLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow" unique_id=220226869]
-layout_mode = 2
-
-[node name="PerButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/PerRow" unique_id=2081730660]
-layout_mode = 2
-text = "+"
-
-[node name="EndRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=101805224]
-layout_mode = 2
-
-[node name="EndLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow" unique_id=302193575]
-layout_mode = 2
-
-[node name="EndButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/EndRow" unique_id=1409079489]
-layout_mode = 2
-text = "+"
-
-[node name="ChaRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=126804325]
-layout_mode = 2
-
-[node name="ChaLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow" unique_id=1728009479]
-layout_mode = 2
-
-[node name="ChaButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/ChaRow" unique_id=1466952762]
-layout_mode = 2
-text = "+"
-
-[node name="IntRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=573728993]
-layout_mode = 2
-
-[node name="IntLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow" unique_id=2022756960]
-layout_mode = 2
-
-[node name="IntButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/IntRow" unique_id=57589591]
-layout_mode = 2
-text = "+"
-
-[node name="LukRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=509941165]
-layout_mode = 2
-
-[node name="LukLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow" unique_id=927342023]
-layout_mode = 2
-
-[node name="LukButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/LukRow" unique_id=550505318]
-layout_mode = 2
-size_flags_horizontal = 0
-text = "+"
-
-[node name="AgiRow" type="HBoxContainer" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=290759287]
-layout_mode = 2
-
-[node name="AgiLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgiRow" unique_id=121386558]
-layout_mode = 2
-
-[node name="AgiButton" type="Button" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer/AgiRow" unique_id=1916651479]
-layout_mode = 2
-text = "+"
-
-[node name="PointsLabel" type="Label" parent="HUD/UI_Root/CharMenu/MarginContainer/VBoxContainer" unique_id=200504169]
-layout_mode = 2
 
 [node name="SpellBookMenu" type="PanelContainer" parent="HUD/UI_Root" unique_id=1891552215]
 custom_minimum_size = Vector2(250, 250)
@@ -1154,6 +998,4 @@ offset_bottom = 23.0
 grow_horizontal = 0
 script = ExtResource("8_dw050")
 
-[node name="SystemMenu3D" parent="HUD" unique_id=468209859 instance=ExtResource("9_usf6g")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -1.5)
-visible = true
+[node name="SystemMenu3D" parent="." unique_id=468209859 instance=ExtResource("9_usf6g")]

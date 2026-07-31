@@ -6,7 +6,7 @@ extends CharacterBody3D
 @onready var cam_1p: Camera3D = $Head/Camera3D
 @onready var cam_3p: Camera3D = $Head/Camera3D_3P
 
-@onready var system_menu_3d: SystemMenu3D = $HUD/SystemMenu3D# Укажи правильный путь к узлу
+@onready var system_menu_3d: SystemMenu3D = $SystemMenu3D# Укажи правильный путь к узлу
 
 # --- Ссылка на Менеджер Магии ---
 @onready var magic_manager: Node = $MagicManager
@@ -35,33 +35,6 @@ var is_casting_magic: bool = false    # Блокировка движения н
 @onready var death_menu: PanelContainer = $HUD/UI_Root/DeathMenu
 @onready var respawn_button: Button = $HUD/UI_Root/DeathMenu/VBoxContainer/RespawnButton
 @onready var spell_book_menu: PanelContainer = $HUD/UI_Root/SpellBookMenu
-# --- Ссылки на меню характеристик (внутри 3D Меню Системы) ---
-@onready var char_menu: Control = $SystemMenu3D/LeftPanel/SubViewport/LeftUI
-
-# Ссылки на надписи и текст
-@onready var name_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/NameRow/NameLabel
-@onready var class_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ClassRow/ClassLabel
-@onready var exp_bar: ProgressBar = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow/ExpBar
-@onready var exp_text: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ExpRow/ExpBar/ExpText
-@onready var points_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PointsLabel
-
-# Метки характеристик
-@onready var str_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow/StrLabel
-@onready var per_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow/PerLabel
-@onready var end_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow/EndLabel
-@onready var cha_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow/ChaLabel
-@onready var int_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow/IntLabel
-@onready var luk_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow/LukLabel
-@onready var agi_label: Label = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow/AgiLabel
-
-# Кнопки прокачки характеристик (+)
-@onready var str_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/StrRow/StrButton
-@onready var per_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/PerRow/PerButton
-@onready var end_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/EndRow/EndButton
-@onready var cha_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/ChaRow/ChaButton
-@onready var int_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/IntRow/IntButton
-@onready var luk_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/LukRow/LukButton
-@onready var agi_button: Button = $SystemMenu3D/LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/VBoxContainer/AgiRow/AgiButton
 
 # --- НАСТРОЙКИ ПОЛЕТА ---
 @export var can_fly: bool = true
@@ -136,7 +109,7 @@ var bob_time = 0.0
 var current_blur_amount = 0.0
 
 # 🍽 "Система Тарелки"
-const HEAD_FREE_TURN_LIMIT = 0.5
+const HEAD_FREE_TURN_LIMIT = 0.6
 var head_yaw = 0.0
 
 # 🔄 Настройки наклона камеры
@@ -160,6 +133,7 @@ var is_deciphering: bool = false
 var reading_progress: float = 0.0
 var is_right_shoulder: bool = true
 var is_ulting: bool = false
+var _prev_lmb_pressed: bool = false
 
 # --- СИСТЕМА ДИАЛОГОВ ---
 var is_in_dialogue: bool = false
@@ -179,7 +153,6 @@ const MAX_EXTRA_X = 0.25
 
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if char_menu: char_menu.visible = false
 	if death_menu: death_menu.visible = false
 	if spell_book_menu: spell_book_menu.visible = false
 	
@@ -189,15 +162,7 @@ func _ready():
 	if eat_bar: eat_bar.show_percentage = false
 	
 	if respawn_button: respawn_button.pressed.connect(_on_respawn_button_pressed)
-	
-	if str_button: str_button.pressed.connect(func(): _upgrade_stat("str"))
-	if per_button: per_button.pressed.connect(func(): _upgrade_stat("per"))
-	if end_button: end_button.pressed.connect(func(): _upgrade_stat("end"))
-	if cha_button: cha_button.pressed.connect(func(): _upgrade_stat("cha"))
-	if int_button: int_button.pressed.connect(func(): _upgrade_stat("int"))
-	if agi_button: agi_button.pressed.connect(func(): _upgrade_stat("agi"))
-	if luk_button: luk_button.pressed.connect(func(): _upgrade_stat("luk"))
-		
+	if system_menu_3d: system_menu_3d.stat_upgrade_requested.connect(_upgrade_stat)
 	calculate_stats_from_attributes()
 	
 	health = max_health
@@ -251,36 +216,45 @@ func calculate_stats_from_attributes():
 	if stamina_bar: stamina_bar.max_value = max_stamina
 	if eat_bar: eat_bar.max_value = max_eat
 
-func update_text_menu():
-	if name_label: name_label.text = "???, человек %d-го уровня" % current_level
-	if class_label: class_label.text = "Класс: %s" % character_class
-	
-	if str_label: str_label.text = "Сила: %d" % stat_str
-	if per_label: per_label.text = "Восприятие: %d" % stat_per
-	if end_label: end_label.text = "Выносливость: %d" % stat_end
-	if cha_label: cha_label.text = "Харизма: %d" % stat_cha
-	if int_label: int_label.text = "Интеллект: %d" % stat_int
-	if agi_label: agi_label.text = "Ловкость: %d" % stat_agi
-	if luk_label: luk_label.text = "Удача: %d" % stat_luk
-	
-	if points_label: points_label.text = "Свободных очков: %d" % attribute_points
-	
-	var show_buttons = attribute_points > 0
-	if str_button: str_button.visible = show_buttons
-	if per_button: per_button.visible = show_buttons
-	if end_button: end_button.visible = show_buttons
-	if cha_button: cha_button.visible = show_buttons
-	if int_button: int_button.visible = show_buttons
-	if agi_button: agi_button.visible = show_buttons
-	if luk_button: luk_button.visible = show_buttons
-
-	if exp_bar:
-		exp_bar.max_value = max_exp
-		exp_bar.value = current_exp
-	if exp_text:
-		exp_text.text = "Опыт: %d / %d" % [int(current_exp), int(max_exp)]
+func sync_stats_to_menu():
+	if system_menu_3d:
+		# Считаем второстепенные статы Дигардиума
+		var calculated_damage = stat_str * 3 + 10
+		var calculated_speed_bonus = int((walk_speed - BASE_WALK_SPEED) * 10)
+		var calculated_crit = stat_luk * 2 + 5
+		
+		var stats_data = {
+			"name": "???",
+			"class": character_class,
+			"title": "Первооткрыватель",
+			"level": current_level,
+			"exp": int(current_exp),
+			"max_exp": int(max_exp),
+			"free_points": attribute_points,
+			
+			"str": stat_str,
+			"per": stat_per,
+			"end": stat_end,
+			"cha": stat_cha,
+			"int": stat_int,
+			"agi": stat_agi,
+			"luk": stat_luk,
+			
+			# ЛитРПГ Статы:
+			"hp_regen": MAX_HEALTH_REGEN_SPEED,
+			"base_damage": calculated_damage,
+			"speed_bonus": calculated_speed_bonus,
+			"crit_chance": calculated_crit,
+			
+			# Кошелек:
+			"gold": 12,
+			"silver": 45,
+			"copper": 80
+		}
+		system_menu_3d.update_player_stats(stats_data)
 
 func _upgrade_stat(stat_name: String):
+	print("3. Прокачка игрока: ", stat_name)
 	if attribute_points <= 0: return
 	attribute_points -= 1
 	
@@ -294,9 +268,8 @@ func _upgrade_stat(stat_name: String):
 		"luk": stat_luk += 1
 		
 	calculate_stats_from_attributes()
-	update_text_menu()
+	sync_stats_to_menu()
 	update_ui()
-
 func level_up():
 	current_level += 1
 	attribute_points += 5
@@ -306,9 +279,21 @@ func level_up():
 	health = max_health
 	mana = max_mana
 	stamina = max_stamina
+	
+	# ВОТ ЭТА СТРОКА ОБНОВИТ 3D-МЕНЮ В РЕАЛЬНОМ ВРЕМЕНИ:
+	sync_stats_to_menu()
+	update_ui()
 
 func _input(event):
 	if is_dead: return
+
+	# 🔥 ПРИОРИТЕТ №1: ЕСЛИ 3D-МЕНЮ ОТКРЫТО И ПРИЦЕЛ НА ПАНЕЛИ — СРАЗУ КРУТИМ МЕНЮ И ВЫХОДИМ!
+	if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
+		if event is InputEventMouseButton and event.is_pressed():
+			if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+				system_menu_3d.handle_scroll_input(event.button_index)
+				get_viewport().set_input_as_handled() # Полностью забираем скролл!
+				return
 	
 	# --- ПЕРЕКЛЮЧЕНИЕ ПОЛЕТА НА КНОПКУ Y ---
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -362,6 +347,10 @@ func _input(event):
 					KEY_3: magic_hotbar.set_active_slot(2)
 		else:
 			if event is InputEventMouseButton and event.is_pressed() and normal_hotbar:
+				# Если прицел смотрит на 3D-меню — блокируем переключение оружия!
+				if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
+					return
+				
 				if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 					var next_slot = (normal_hotbar.active_item_index - 1)
 					if next_slot < 0: next_slot = 5
@@ -392,6 +381,43 @@ func _input(event):
 				cam_3p.make_current()
 			elif cam_1p:
 				cam_1p.make_current()
+				
+	# --- ЕДИНЫЙ ОБРАБОТЧИК СКРОЛЛА (МЕНЮ / МАГИЧЕСКИЙ ХОТБАР / ОБЫЧНЫЙ ХОТБАР) ---
+	if event is InputEventMouseButton and event.is_pressed():
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			
+			# 1. ПРИОРИТЕТ #1: Если прицел на 3D-МЕНЮ — крутим меню и ГЛУШИМ ВСЕ ХОТБАРЫ!
+			if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
+				system_menu_3d.handle_scroll_input(event.button_index)
+				get_viewport().set_input_as_handled()
+				return # Прерываем ввод! Никакой хотбар не сработает!
+			
+			# 2. ПРИОРИТЕТ #2: Если прицел МИМО меню — работаем с хотбарами в игре
+			if not is_spellbook_open and not is_in_dialogue:
+				if Input.is_key_pressed(KEY_ALT):
+					# Магический хотбар (Alt + Скролл)
+					if event.button_index == MOUSE_BUTTON_WHEEL_UP and magic_hotbar:
+						magic_hotbar.change_active_slot(-1)
+					elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and magic_hotbar:
+						magic_hotbar.change_active_slot(1)
+					get_viewport().set_input_as_handled()
+				else:
+					# Обычный хотбар (Просто Скролл)
+					if normal_hotbar:
+						if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+							var next_slot = (normal_hotbar.active_item_index - 1)
+							if next_slot < 0: next_slot = 5
+							normal_hotbar.set_active_slot(next_slot)
+							get_viewport().set_input_as_handled()
+						elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+							var next_slot = (normal_hotbar.active_item_index + 1) % 6
+							normal_hotbar.set_active_slot(next_slot)
+							get_viewport().set_input_as_handled()
+				
+# Одиночное нажатие клавиши L для уровня
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_L:
+			level_up()
 
 func _process(_delta):
 	if is_dead: return
@@ -407,9 +433,20 @@ func _process(_delta):
 			
 		# Открываем / Закрываем наше 3D Меню Системы
 		if system_menu_3d:
+			# Центрируем голову на «тарелке»: доворачиваем тело и сбрасываем head_yaw в 0!
+			if abs(head_yaw) > 0.001:
+				rotate_y(head_yaw)
+				head_yaw = 0.0
+				if head:
+					head.rotation.y = 0.0
+			
+			target_lean_z = 0.0
+			var active_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
+			if active_cam: active_cam.rotation.z = 0.0
+			
 			system_menu_3d.toggle(cam_1p)
 			if system_menu_3d.is_open:
-				update_text_menu() # Обновляем статы, если нужно
+				sync_stats_to_menu()
 		
 	if Input.is_action_just_pressed("interact") and not is_dead and not is_in_dialogue and normal_hotbar:
 		if not is_menu_open and not is_sprinting and not is_spellbook_open:
@@ -425,7 +462,7 @@ func _process(_delta):
 	if Input.is_action_just_pressed("toggle_spellbook") and not is_book_open and not is_in_dialogue:
 		if is_menu_open:
 			is_menu_open = false
-			if char_menu: char_menu.visible = false
+			if system_menu_3d: system_menu_3d.close()
 		is_spellbook_open = !is_spellbook_open
 		if spell_book_menu: spell_book_menu.visible = is_spellbook_open
 		if not is_spellbook_open and magic_manager:
@@ -473,6 +510,8 @@ func _process(_delta):
 				reading_progress = 0.0
 				var active_bar = book_read_menu.get_current_progress_bar()
 				if active_bar: active_bar.value = 0.0
+
+
 
 func _update_mouse_mode_for_menus():
 	if is_menu_open or is_book_open:
@@ -722,8 +761,7 @@ func _physics_process(delta):
 			if is_sprinting and velocity.length() > 0.1:
 				target_fov = 85.0
 		my_camera.fov = lerp(my_camera.fov, target_fov, 8.0 * delta)
-	
-	if Input.is_key_pressed(KEY_L): level_up()
+			
 	if health <= 0.0: trigger_death()
 	
 	if Input.is_action_just_pressed("change_shoulder"):
@@ -740,7 +778,14 @@ func _physics_process(delta):
 		var ray_origin = active_cam.global_position
 		var ray_end = ray_origin - active_cam.global_transform.basis.z * 6.0
 		var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+		query.collision_mask = 4294967295
 		var result = space_state.intersect_ray(query)
+		
+		# Отслеживаем одиночные клики ЛКМ
+		var lmb_now = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		var lmb_just_pressed = lmb_now and not _prev_lmb_pressed
+		var lmb_just_released = not lmb_now and _prev_lmb_pressed
+		_prev_lmb_pressed = lmb_now
 		
 		if result and result.collider:
 			var collider = result.collider
@@ -748,17 +793,17 @@ func _physics_process(delta):
 			
 			# 1. Если целимся в диалог с НПС
 			if parent_board is DialogueBoard3D:
-				var is_clicking = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_just_pressed("interact")
+				var is_clicking = lmb_now or Input.is_action_just_pressed("interact")
 				parent_board.handle_crosshair_aim(result.position, is_clicking)
 			
 			# 2. Если целимся в 3D Меню Системы (когда оно открыто)
 			elif system_menu_3d and system_menu_3d.is_open:
-				var click_pressed = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_action_just_pressed("interact")
-				var click_released = Input.is_action_just_released("interact")
+				var click_pressed = Input.is_action_just_pressed("interact") or lmb_just_pressed
+				var click_released = Input.is_action_just_released("interact") or lmb_just_released
 				system_menu_3d.handle_crosshair_aim(collider, result.position, click_pressed, click_released)
 
 	update_ui()
-
+	
 func trigger_death():
 	if is_dead: return
 	is_dead = true
@@ -769,7 +814,7 @@ func trigger_death():
 	is_menu_open = false
 	is_spellbook_open = false
 	is_in_dialogue = false
-	if char_menu: char_menu.visible = false
+	if system_menu_3d: system_menu_3d.close()
 	if spell_book_menu: spell_book_menu.visible = false
 	
 	update_ui()

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c72bhendgnjdv" path="res://Codes/ForVisualsCodes/dialogue_ui.gd" id="1_q3dxc"]
 
 [node name="DialogueUI" type="Control" unique_id=1853956071]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
