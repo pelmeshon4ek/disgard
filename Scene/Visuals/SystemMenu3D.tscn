@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ds57hn46yo0iu"]
 
-[ext_resource type="Script" uid="uid://cl52gh1vm3o6v" path="res://Scene/Player/SystemMenu3D.gd" id="1_hxw8o"]
-[ext_resource type="Script" uid="uid://cm0kl110ylavs" path="res://Scene/Player/left_ui.gd" id="2_h0ixl"]
+[ext_resource type="Script" uid="uid://cl52gh1vm3o6v" path="res://Codes/ForVisualsCodes/SystemMenu3D.gd" id="1_nd7pf"]
+[ext_resource type="Script" uid="uid://cm0kl110ylavs" path="res://Codes/ForVisualsCodes/left_ui.gd" id="2_0yu4h"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_4gios"]
 
@@ -27,7 +27,7 @@ size = Vector3(1, 1, 0.1)
 size = Vector3(1, 1, 0.1)
 
 [node name="SystemMenu3D" type="Node3D" unique_id=468209859]
-script = ExtResource("1_hxw8o")
+script = ExtResource("1_nd7pf")
 
 [node name="LeftPanel" type="Node3D" parent="." unique_id=1485158202]
 transform = Transform3D(0.6928203, 0, 0.5, 0, 1, 0, -0.4, 0, 0.8660254, -0.83, 0, -0.06)
@@ -55,7 +55,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_h0ixl")
-script = ExtResource("2_h0ixl")
+script = ExtResource("2_0yu4h")
 
 [node name="PanelContainer" type="PanelContainer" parent="LeftPanel/SubViewport/LeftUI" unique_id=1042825158]
 layout_mode = 1
@@ -214,6 +214,12 @@ text = "+"
 [node name="PointsLabel" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=2057230361]
 unique_name_in_owner = true
 layout_mode = 2
+
+[node name="AchievementsDisplay" type="RichTextLabel" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=1276067181]
+unique_name_in_owner = true
+layout_mode = 2
+bbcode_enabled = true
+fit_content = true
 
 [node name="WalletDisplay" type="RichTextLabel" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer" unique_id=802577272]
 unique_name_in_owner = true

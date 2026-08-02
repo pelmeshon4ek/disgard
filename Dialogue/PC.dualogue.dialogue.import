@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=15
+type="Resource"
+uid="uid://b3wsmaw86g1xa"
+path="res://.godot/imported/PC.dualogue.dialogue-8ee5ff2f288510c86d6d8916cd8e7719.tres"
+
+[deps]
+
+source_file="res://Dialogue/PC.dualogue.dialogue"
+dest_files=["res://.godot/imported/PC.dualogue.dialogue-8ee5ff2f288510c86d6d8916cd8e7719.tres"]
+
+[params]
+
+defaults=true

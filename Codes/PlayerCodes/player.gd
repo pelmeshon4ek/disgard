@@ -17,24 +17,30 @@ extends CharacterBody3D
 var current_code_string: String = ""  # Строка, куда собираются цифры заклинаний
 var is_casting_magic: bool = false    # Блокировка движения на время каста
 
-# --- Ссылки на узлы интерфейса ---
-@onready var health_bar: ProgressBar = $HUD/UI_Root/StatsContainer/HealthBar
-@onready var mana_bar: ProgressBar = $HUD/UI_Root/StatsContainer/ManaBar
-@onready var eat_bar: ProgressBar = $HUD/UI_Root/StatsContainer2/EatBar
-@onready var stamina_bar: ProgressBar = $HUD/UI_Root/StatsContainer2/StaminaBar
 @onready var cast_bar: ProgressBar = $HUD/UI_Root/CastBar
 @onready var flamethrower_particles: CPUParticles3D = $Head/CastPoint/FlamethrowerParticles
 @onready var flamethrower_area: Area3D = $Head/FlamethrowerArea
 
-@onready var health_text: Label = $HUD/UI_Root/StatsContainer/HealthBar/HealthText
-@onready var mana_text: Label = $HUD/UI_Root/StatsContainer/ManaBar/ManaText
+# --- Ссылки на 2D элементы UI (Полоски и Тексты) ---
+@onready var health_bar = $HUD/UI_Root/StatsContainer1/HealthBar
+@onready var health_text: Label = $HUD/UI_Root/StatsContainer1/HealthBar/HealthText
+
+@onready var mana_bar = $HUD/UI_Root/StatsContainer1/ManaBar
+@onready var mana_text: Label = $HUD/UI_Root/StatsContainer1/ManaBar/ManaText
+
+@onready var stamina_bar = $HUD/UI_Root/StatsContainer2/StaminaBar
 @onready var stamina_text: Label = $HUD/UI_Root/StatsContainer2/StaminaBar/StaminaText
+
+@onready var eat_bar = $HUD/UI_Root/StatsContainer2/EatBar
 @onready var eat_text: Label = $HUD/UI_Root/StatsContainer2/EatBar/EatText
 
 # --- Ссылки на меню смерти ---
 @onready var death_menu: PanelContainer = $HUD/UI_Root/DeathMenu
 @onready var respawn_button: Button = $HUD/UI_Root/DeathMenu/VBoxContainer/RespawnButton
 @onready var spell_book_menu: PanelContainer = $HUD/UI_Root/SpellBookMenu
+
+# --- Визуальные узлы ---
+@onready var level_up_light: OmniLight3D = $LevelUpLight
 
 # --- НАСТРОЙКИ ПОЛЕТА ---
 @export var can_fly: bool = true
@@ -156,24 +162,22 @@ func _ready():
 	if death_menu: death_menu.visible = false
 	if spell_book_menu: spell_book_menu.visible = false
 	
-	if health_bar: health_bar.show_percentage = false
-	if mana_bar: mana_bar.show_percentage = false
-	if stamina_bar: stamina_bar.show_percentage = false
-	if eat_bar: eat_bar.show_percentage = false
-	
 	if respawn_button: respawn_button.pressed.connect(_on_respawn_button_pressed)
 	if system_menu_3d: system_menu_3d.stat_upgrade_requested.connect(_upgrade_stat)
+	
 	calculate_stats_from_attributes()
 	
 	health = max_health
 	mana = max_mana
 	stamina = max_stamina
 	update_ui()
+	
 	if head:
 		head.rotation.y = PI
 
 	# 👥 СОЗДАНИЕ ЕДИНОЙ ТОНКОЙ ТЕНИ
 	_setup_capsule_shadow()
+
 
 func _setup_capsule_shadow():
 	var visuals_node = get_node_or_null("Visuals")
@@ -211,48 +215,56 @@ func calculate_stats_from_attributes():
 	crouch_speed = BASE_CROUCH_SPEED + (agi_factor * 0.15)
 	jump_velocity = BASE_JUMP_VELOCITY + (agi_factor * 0.15)
 
-	if health_bar: health_bar.max_value = max_health
-	if mana_bar: mana_bar.max_value = max_mana
-	if stamina_bar: stamina_bar.max_value = max_stamina
-	if eat_bar: eat_bar.max_value = max_eat
-
+	# После перерасчета характеристик просто обновляем UI
+	update_ui()
 func sync_stats_to_menu():
-	if system_menu_3d:
-		# Считаем второстепенные статы Дигардиума
-		var calculated_damage = stat_str * 3 + 10
-		var calculated_speed_bonus = int((walk_speed - BASE_WALK_SPEED) * 10)
-		var calculated_crit = stat_luk * 2 + 5
-		
-		var stats_data = {
-			"name": "???",
-			"class": character_class,
-			"title": "Первооткрыватель",
-			"level": current_level,
-			"exp": int(current_exp),
-			"max_exp": int(max_exp),
-			"free_points": attribute_points,
-			
-			"str": stat_str,
-			"per": stat_per,
-			"end": stat_end,
-			"cha": stat_cha,
-			"int": stat_int,
-			"agi": stat_agi,
-			"luk": stat_luk,
-			
-			# ЛитРПГ Статы:
-			"hp_regen": MAX_HEALTH_REGEN_SPEED,
-			"base_damage": calculated_damage,
-			"speed_bonus": calculated_speed_bonus,
-			"crit_chance": calculated_crit,
-			
-			# Кошелек:
-			"gold": 12,
-			"silver": 45,
-			"copper": 80
-		}
-		system_menu_3d.update_player_stats(stats_data)
+	# Если 3D-меню нет — сразу выходим, чтобы не было ошибок
+	if not system_menu_3d:
+		return
 
+	# Считаем второстепенные статы Дисгардиума
+	var calculated_damage = stat_str * 3 + 10
+	var calculated_speed_bonus = int((walk_speed - BASE_WALK_SPEED) * 10)
+	var calculated_crit = stat_luk * 2 + 5
+	
+	var stats_data = {
+		"name": "???",
+		"class": character_class,
+		"title": "Первооткрыватель",
+		"level": current_level,
+		"exp": int(current_exp),
+		"max_exp": int(max_exp),
+		"free_points": attribute_points,
+		
+		"str": stat_str,
+		"per": stat_per,
+		"end": stat_end,
+		"cha": stat_cha,
+		"int": stat_int,
+		"agi": stat_agi,
+		"luk": stat_luk,
+		
+		# ЛитРПГ Статы:
+		"hp_regen": MAX_HEALTH_REGEN_SPEED,
+		"base_damage": calculated_damage,
+		"speed_bonus": calculated_speed_bonus,
+		"crit_chance": calculated_crit,
+		
+		# Кошелек:
+		"gold": 3,
+		"silver": 2,
+		"copper": 1,
+		
+		# Забираем открытые ачивки из трекера:
+		"achievements": $AchievementTracker.get_unlocked_achievements() if has_node("AchievementTracker") else []
+	}
+
+	# 2. Находим LeftUI и передаем данные
+	var left_ui = system_menu_3d.find_child("LeftUI")
+	if left_ui:
+		left_ui.update_stats_ui(stats_data)
+
+		
 func _upgrade_stat(stat_name: String):
 	print("3. Прокачка игрока: ", stat_name)
 	if attribute_points <= 0: return
@@ -270,19 +282,39 @@ func _upgrade_stat(stat_name: String):
 	calculate_stats_from_attributes()
 	sync_stats_to_menu()
 	update_ui()
+	
 func level_up():
 	current_level += 1
 	attribute_points += 5
 	max_exp = 100.0 + (current_level * 50.0)
 	current_exp = 0.0
+	
 	calculate_stats_from_attributes()
+	
+	# Восстановление всех ресурсов до максимума
 	health = max_health
 	mana = max_mana
-	stamina = max_stamina
-	
-	# ВОТ ЭТА СТРОКА ОБНОВИТ 3D-МЕНЮ В РЕАЛЬНОМ ВРЕМЕНИ:
-	sync_stats_to_menu()
+	stamina = stamina # Если есть max_stamina, поставь max_stamina
+	if "max_eat" in self and "eat" in self:
+		eat = max_eat
+		
+	# Синхронизируем UI
 	update_ui()
+	sync_stats_to_menu()
+	
+	# ⬇️ ДОБАВЛЯЕМ СООБЩЕНИЕ В СИСТЕМНЫЙ ЛОГ:
+	SystemLog.log_system("Поздравляем! Вы достигли %d-го уровня! Доступно +5 очков характеристик." % current_level)
+	
+	# Запускаем золотую вспышку света!
+	_play_level_up_vfx()
+
+# Эффект золотой вспышки через Tween
+@onready var level_up_particles: GPUParticles3D = $LevelUpParticles
+
+
+func _play_level_up_vfx():
+	if level_up_particles:
+		level_up_particles.restart() # Запускает разовый всплеск частиц inward
 
 func _input(event):
 	if is_dead: return
@@ -370,8 +402,9 @@ func _input(event):
 					KEY_5: normal_hotbar.set_active_slot(4)
 					KEY_6: normal_hotbar.set_active_slot(5)
 
+	# НОВАЯ СТРОКА (Добавили "code_space"):
 	if is_spellbook_open and magic_manager:
-		for action in ["code_1", "code_2", "code_3", "code_4", "code_enter", "code_backspace"]:
+		for action in ["code_1", "code_2", "code_3", "code_4", "code_space", "code_enter", "code_backspace"]:
 			if event.is_action_pressed(action):
 				magic_manager.process_magic_input(action)
 			
@@ -688,7 +721,8 @@ func _physics_process(delta):
 	stamina = clamp(stamina, 0, max_stamina)
 	mana = clamp(mana, 0, max_mana)
 
-	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_crouching:
+	# НОВАЯ СТРОКА (Запрещаем прыгать, если открыта книга, меню или идет каст магии):
+	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_crouching and not is_spellbook_open and not is_casting_magic and not is_menu_open and not is_book_open:
 		if stamina >= JUMP_STAMINA_COST:
 			var active_jump_force = jump_velocity if not is_exhausted else (jump_velocity / 2.0)
 			velocity.y = active_jump_force
@@ -840,16 +874,33 @@ func _on_respawn_button_pressed():
 	update_ui()
 
 func update_ui():
-	var safe_health = clamp(health, 0.0, max_health)
-	if health_bar: health_bar.value = safe_health
-	if mana_bar: mana_bar.value = mana
-	if stamina_bar: stamina_bar.value = stamina
-	if eat_bar: eat_bar.value = eat
-	
-	if health_text: health_text.text = "%.1f / %.1f" % [safe_health, max_health]
-	if mana_text: mana_text.text = "%.1f / %.1f" % [safe_health, max_mana]
-	if stamina_text: stamina_text.text = "%.1f / %.1f" % [stamina, max_stamina]
-	if eat_text: eat_text.text = "%d / %d" % [int(eat), int(max_eat)]
+	# 1. Здоровье
+	if health_bar:
+		health_bar.max_value = max_health
+		health_bar.value = health
+	if health_text:
+		health_text.text = "%d / %d" % [ceil(health), max_health]
+
+	# 2. Мана
+	if mana_bar:
+		mana_bar.max_value = max_mana
+		mana_bar.value = mana
+	if mana_text:
+		mana_text.text = "%d / %d" % [ceil(mana), max_mana]
+
+	# 3. Выносливость
+	if stamina_bar:
+		stamina_bar.max_value = max_stamina
+		stamina_bar.value = stamina
+	if stamina_text:
+		stamina_text.text = "%d / %d" % [ceil(stamina), max_stamina]
+
+	# 4. Еда (Голод)
+	if eat_bar:
+		eat_bar.max_value = max_eat
+		eat_bar.value = eat
+	if eat_text:
+		eat_text.text = "%d / %d" % [ceil(eat), max_eat]
 
 func take_damage(amount: float) -> void:
 	if is_dead: return

@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://1orq2hy2dhah"]
+
+[ext_resource type="Script" uid="uid://cwfqk5xajmnk7" path="res://Codes/ForVisualsCodes/PC3D.gd" id="1_jp8lm"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jp8lm"]
+billboard_mode = 2
+
+[sub_resource type="QuadMesh" id="QuadMesh_5p0td"]
+material = SubResource("StandardMaterial3D_jp8lm")
+size = Vector2(1.5, 1)
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_sa2ql"]
+radius = 2.5
+
+[node name="PC3D" type="Node3D" unique_id=1244834103]
+script = ExtResource("1_jp8lm")
+
+[node name="MainMonitor" type="Node3D" parent="." unique_id=718139827]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="MainMonitor" unique_id=1188225789]
+mesh = SubResource("QuadMesh_5p0td")
+
+[node name="SubViewport" type="SubViewport" parent="MainMonitor" unique_id=1779479537]
+size = Vector2i(1200, 800)
+
+[node name="MainPC" type="Control" parent="MainMonitor/SubViewport" unique_id=2122365540]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RichTextLabel" type="RichTextLabel" parent="MainMonitor/SubViewport/MainPC" unique_id=1838917018]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DopMonitor" type="Node3D" parent="." unique_id=387278698]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="DopMonitor" unique_id=364663389]
+
+[node name="SubViewport" type="SubViewport" parent="DopMonitor" unique_id=1174372105]
+
+[node name="InteractionArea" type="Area3D" parent="." unique_id=699995717]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=944524821]
+shape = SubResource("SphereShape3D_sa2ql")

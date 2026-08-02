@@ -28,6 +28,7 @@ var is_aiming_at_panel: bool = false
 
 func _ready() -> void:
 	hide()
+	_set_collisions_enabled(false) # 🔥 Выключаем физику меню при запуске игры!
 	_setup_materials.call_deferred()
 	
 	if left_ui:
@@ -53,12 +54,14 @@ func _apply_viewport_material(mesh_inst: MeshInstance3D, viewport: SubViewport) 
 	mat.albedo_texture = viewport.get_texture()
 	mesh_inst.material_override = mat
 
-# --- ОТКРЫТИЕ И ЗАКРЫТИЕ ---
+# --- ОТКРЫТИЕ И ЗАКРЫТИЕ С УПРАВЛЕНИЕМ КОЛЛИЗИЕЙ ---
 func open(cam: Camera3D) -> void:
 	if not cam: return
 	target_camera = cam
 	is_open = true
 	_snap_to_camera()
+	
+	_set_collisions_enabled(true) # 🔥 Включаем физику только когда меню открыто!
 	
 	# Сжимаем меню в крошечную точку
 	scale = Vector3(0.001, 0.001, 0.001)
@@ -70,6 +73,10 @@ func open(cam: Camera3D) -> void:
 	
 func close() -> void:
 	is_open = false
+	is_aiming_at_panel = false
+	current_hovered_viewport = null
+	
+	_set_collisions_enabled(false) # 🔥 Выключаем физику, чтобы не блокировать НПС!
 	hide()
 
 func toggle(cam: Camera3D) -> void:
@@ -78,33 +85,44 @@ func toggle(cam: Camera3D) -> void:
 	else:
 		open(cam)
 
+# --- УПРАВЛЕНИЕ ФИЗИЧЕСКИМИ КОЛЛАЙДЕРАМИ ---
+func _set_collisions_enabled(enabled: bool) -> void:
+	var panels = [$LeftPanel, $CenterPanel, $RightPanel]
+	for panel in panels:
+		if panel:
+			_apply_collision_state_recursive(panel, enabled)
+
+func _apply_collision_state_recursive(node: Node, enabled: bool) -> void:
+	if node is CollisionShape3D:
+		node.disabled = !enabled
+	elif node is CollisionObject3D: # StaticBody3D или Area3D
+		node.process_mode = PROCESS_MODE_INHERIT if enabled else PROCESS_MODE_DISABLED
+		
+	for child in node.get_children():
+		_apply_collision_state_recursive(child, enabled)
+
 # Встает перед камерой в момент вызова
 func _snap_to_camera() -> void:
 	if not target_camera: return
 	
-	# 1. Принудительно обновляем кадр камеры, чтобы убрать задержку микросекунд при повороте
 	target_camera.force_update_transform()
 	var cam_gt = target_camera.global_transform
 	
-	# 2. Берем направление взгляда, полностью очищенное от наклона головы
 	var forward = -cam_gt.basis.z
-	forward.y = 0.0 # Только горизонталь
+	forward.y = 0.0
 	
 	if forward.length_squared() < 0.001:
 		forward = Vector3.FORWARD
 	else:
 		forward = forward.normalized()
 		
-	# 3. Спавним ровно перед игроком
 	global_position = target_camera.global_position + forward * distance_from_camera + Vector3(0, height_offset, 0)
 	
-	# 4. Поворачиваем строго лицом к игроку
 	var look_target = target_camera.global_position
 	look_target.y = global_position.y
 	look_at(look_target, Vector3.UP)
 	rotate_object_local(Vector3.UP, PI)
 
-# В _process больше нет непрерывного вращения!
 func _process(_delta: float) -> void:
 	pass
 
@@ -120,12 +138,11 @@ var current_hovered_mouse_2d: Vector2
 func handle_scroll_input(button_index: MouseButton) -> void:
 	if not is_aiming_at_panel: return
 	
-	# Вызываем прямой скролл в левом UI!
 	if left_ui and left_ui.has_method("scroll_menu"):
 		if button_index == MOUSE_BUTTON_WHEEL_UP:
-			left_ui.scroll_menu(true)  # Вверх
+			left_ui.scroll_menu(true)
 		elif button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			left_ui.scroll_menu(false) # Вниз
+			left_ui.scroll_menu(false)
 
 # --- ОБРАБОТКА ПРИЦЕЛА В 3D ---
 func handle_crosshair_aim(hit_collider: Object, hit_position: Vector3, is_click_just_pressed: bool, is_click_released: bool) -> void:
@@ -145,10 +162,8 @@ func handle_crosshair_aim(hit_collider: Object, hit_position: Vector3, is_click_
 	
 	if not mesh_inst or not viewport or not (mesh_inst.mesh is QuadMesh): return
 	
-	# Запоминаем текущий Viewport под прицелом
 	current_hovered_viewport = viewport
 	
-	# 1. Считаем UV-координаты
 	var cur_mesh_size = mesh_inst.mesh.size
 	var local_hit = mesh_inst.global_transform.affine_inverse() * hit_position
 	var u = (local_hit.x / cur_mesh_size.x) + 0.5
@@ -157,17 +172,14 @@ func handle_crosshair_aim(hit_collider: Object, hit_position: Vector3, is_click_
 	u = clamp(u, 0.0, 1.0)
 	v = clamp(v, 0.0, 1.0)
 	
-	# 2. 2D пиксели
 	var vp_size = Vector2(viewport.size)
 	current_hovered_mouse_2d = Vector2(u * vp_size.x, v * vp_size.y)
 	
-	# 3. Движение мыши
 	var motion_event = InputEventMouseMotion.new()
 	motion_event.position = current_hovered_mouse_2d
 	motion_event.global_position = current_hovered_mouse_2d
 	viewport.push_input(motion_event)
 	
-	# 4. Клики ЛКМ
 	if is_click_just_pressed:
 		_send_mouse_button(viewport, current_hovered_mouse_2d, MOUSE_BUTTON_LEFT, true)
 	elif is_click_released:
@@ -182,11 +194,12 @@ func _send_mouse_button(viewport: SubViewport, pos: Vector2, button_index: Mouse
 	viewport.push_input(btn_event)
 
 func _get_panel_data_by_collider(collider: Object) -> Dictionary:
+	if not collider: return {}
 	var parent = collider.get_parent()
-	if parent == $LeftPanel:
+	if parent == $LeftPanel or collider == $LeftPanel:
 		return {"mesh": left_mesh, "viewport": left_viewport}
-	elif parent == $CenterPanel:
+	elif parent == $CenterPanel or collider == $CenterPanel:
 		return {"mesh": center_mesh, "viewport": center_viewport}
-	elif parent == $RightPanel:
+	elif parent == $RightPanel or collider == $RightPanel:
 		return {"mesh": right_mesh, "viewport": right_viewport}
 	return {}

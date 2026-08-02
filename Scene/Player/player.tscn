@@ -8,7 +8,9 @@
 [ext_resource type="Script" uid="uid://khjupyt6b156" path="res://Codes/ForVisualsCodes/normal_hotbar.gd" id="4_hqtel"]
 [ext_resource type="Script" uid="uid://c4v4xbsielv44" path="res://Codes/WorldCodes/book_read_menu.gd" id="5_sweqy"]
 [ext_resource type="Script" uid="uid://dxb34kicciskq" path="res://Codes/ForVisualsCodes/clock_label.gd" id="8_dw050"]
-[ext_resource type="PackedScene" uid="uid://ds57hn46yo0iu" path="res://Scene/Player/SystemMenu3D.tscn" id="9_usf6g"]
+[ext_resource type="Script" uid="uid://cniqe3g3611a7" path="res://Scene/Player/HUDLog.gd" id="9_hklmv"]
+[ext_resource type="PackedScene" uid="uid://ds57hn46yo0iu" path="res://Scene/Visuals/SystemMenu3D.tscn" id="9_usf6g"]
+[ext_resource type="Script" uid="uid://bc0ja308cglie" path="res://Codes/PlayerCodes/AchievementTracker.gd" id="10_b00hk"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sa2ql"]
 shader = ExtResource("3_1jxqw")
@@ -49,33 +51,6 @@ border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.54901963, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
-bg_color = Color(0.827451, 0, 0, 1)
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_272bh"]
-bg_color = Color(0.9529412, 0.23921569, 0.1254902, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0xm2m"]
-bg_color = Color(0, 0.32980222, 0.32980207, 1)
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1bvp3"]
-bg_color = Color(0, 0.67429006, 0.6742895, 1)
-corner_detail = 1
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5vw27"]
-bg_color = Color(0.4099636, 0.12775666, 0.0014446204, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lquwl"]
-bg_color = Color(0.8718215, 0.3098005, 0.012918871, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4c57u"]
-bg_color = Color(0.16565639, 0.16565642, 0.1656563, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7mycd"]
-bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ycdy4"]
 bg_color = Color(0, 0, 0, 1)
 
@@ -106,6 +81,61 @@ bg_color = Color(0.28, 0.28, 0.28, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vsy63"]
 bg_color = Color(0.33054546, 0.84044534, 0, 1)
 
+[sub_resource type="Theme" id="Theme_hklmv"]
+default_font_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wagb4"]
+bg_color = Color(0.827451, 0, 0, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fst78"]
+bg_color = Color(0.9529412, 0.23921569, 0.1254902, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rkjca"]
+bg_color = Color(0, 0.32980222, 0.32980207, 1)
+corner_detail = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y7m07"]
+bg_color = Color(0, 0.67429006, 0.6742895, 1)
+corner_detail = 1
+
+[sub_resource type="Theme" id="Theme_wagb4"]
+default_font_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jugs6"]
+bg_color = Color(0.4099636, 0.12775666, 0.0014446204, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w02sr"]
+bg_color = Color(0.8718215, 0.3098005, 0.012918871, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gfwal"]
+bg_color = Color(0.16565639, 0.16565642, 0.1656563, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fxbqa"]
+bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fst78"]
+emission_shape_scale = Vector3(2, 2, 2)
+emission_shape = 1
+emission_sphere_radius = 1.0
+gravity = Vector3(0, 0.5, 0)
+radial_accel_min = -7.000002
+radial_accel_max = -2.2351742e-06
+scale_over_velocity_min = 0.099999994
+scale_over_velocity_max = 0.19999999
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hklmv"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.8666667, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_b00hk"]
+material = SubResource("StandardMaterial3D_hklmv")
+radius = 0.005
+height = 0.01
+radial_segments = 16
+rings = 16
+
 [node name="player" type="CharacterBody3D" unique_id=1798750067 groups=["player"]]
 script = ExtResource("1_4flbx")
 
@@ -129,7 +159,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="CastPoint" type="Node3D" parent="Head" unique_id=1751830392]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.30859733, -2.59647)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.30859733, -2.035679)
 
 [node name="FlamethrowerParticles" type="CPUParticles3D" parent="Head/CastPoint" unique_id=1525036931]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.026457787)
@@ -145,7 +175,7 @@ scale_amount_curve = SubResource("Curve_vsy63")
 color_ramp = SubResource("Gradient_qd1lp")
 
 [node name="FlamethrowerArea" type="Area3D" parent="Head" unique_id=1021983087]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.491379)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.085251)
 monitoring = false
 monitorable = false
 
@@ -221,120 +251,6 @@ horizontal_alignment = 1
 [node name="RespawnButton" type="Button" parent="HUD/UI_Root/DeathMenu/VBoxContainer" unique_id=1085746398]
 layout_mode = 2
 text = "Возродиться"
-
-[node name="StatsContainer" type="VBoxContainer" parent="HUD/UI_Root" unique_id=1670052288]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -160.0
-offset_right = 363.0
-offset_bottom = -110.0
-grow_vertical = 0
-scale = Vector2(1.7370464, 1.816956)
-
-[node name="HealthBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer" unique_id=1668547245]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_h2yge")
-theme_override_styles/fill = SubResource("StyleBoxFlat_272bh")
-value = 100.0
-
-[node name="HealthText" type="Label" parent="HUD/UI_Root/StatsContainer/HealthBar" unique_id=1808237743]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="ManaBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer" unique_id=1386178015]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_styles/background = SubResource("StyleBoxFlat_0xm2m")
-theme_override_styles/fill = SubResource("StyleBoxFlat_1bvp3")
-value = 100.0
-
-[node name="ManaText" type="Label" parent="HUD/UI_Root/StatsContainer/ManaBar" unique_id=1026318709]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="StatsContainer2" type="VBoxContainer" parent="HUD/UI_Root" unique_id=962870920]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -616.0
-offset_top = -176.0
-offset_right = -287.19995
-offset_bottom = -118.00006
-grow_horizontal = 0
-grow_vertical = 0
-scale = Vector2(1.7658198, 1.9777225)
-alignment = 1
-
-[node name="EatBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer2" unique_id=568004673]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_styles/background = SubResource("StyleBoxFlat_5vw27")
-theme_override_styles/fill = SubResource("StyleBoxFlat_lquwl")
-value = 100.0
-
-[node name="EatText" type="Label" parent="HUD/UI_Root/StatsContainer2/EatBar" unique_id=1997222326]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="StaminaBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer2" unique_id=2099268270]
-custom_minimum_size = Vector2(0, 20)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_4c57u")
-theme_override_styles/fill = SubResource("StyleBoxFlat_7mycd")
-value = 100.0
-
-[node name="StaminaText" type="Label" parent="HUD/UI_Root/StatsContainer2/StaminaBar" unique_id=1512624032]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -11.5
-offset_right = 20.0
-offset_bottom = 11.5
-grow_horizontal = 2
-grow_vertical = 2
 
 [node name="SpellBookMenu" type="PanelContainer" parent="HUD/UI_Root" unique_id=1891552215]
 custom_minimum_size = Vector2(250, 250)
@@ -998,4 +914,164 @@ offset_bottom = 23.0
 grow_horizontal = 0
 script = ExtResource("8_dw050")
 
+[node name="StatsContainer1" type="PanelContainer" parent="HUD/UI_Root" unique_id=676859636]
+custom_minimum_size = Vector2(700, 60)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -128.0
+offset_right = 716.0
+offset_bottom = -68.0
+grow_vertical = 0
+theme = SubResource("Theme_hklmv")
+
+[node name="HealthBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer1" unique_id=1632698308]
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_wagb4")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fst78")
+value = 100.0
+show_percentage = false
+
+[node name="HealthText" type="Label" parent="HUD/UI_Root/StatsContainer1/HealthBar" unique_id=717463952]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ManaBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer1" unique_id=1883933950]
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_styles/background = SubResource("StyleBoxFlat_rkjca")
+theme_override_styles/fill = SubResource("StyleBoxFlat_y7m07")
+value = 100.0
+show_percentage = false
+
+[node name="ManaText" type="Label" parent="HUD/UI_Root/StatsContainer1/ManaBar" unique_id=920346203]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StatsContainer2" type="PanelContainer" parent="HUD/UI_Root" unique_id=1234184265]
+custom_minimum_size = Vector2(700, 60)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -720.0
+offset_top = -128.0
+offset_right = -20.0
+offset_bottom = -68.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = SubResource("Theme_wagb4")
+
+[node name="EatBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer2" unique_id=932641015]
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_styles/background = SubResource("StyleBoxFlat_jugs6")
+theme_override_styles/fill = SubResource("StyleBoxFlat_w02sr")
+value = 100.0
+show_percentage = false
+
+[node name="EatText" type="Label" parent="HUD/UI_Root/StatsContainer2/EatBar" unique_id=415092146]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="StaminaBar" type="ProgressBar" parent="HUD/UI_Root/StatsContainer2" unique_id=517043000]
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_styles/background = SubResource("StyleBoxFlat_gfwal")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fxbqa")
+value = 100.0
+show_percentage = false
+
+[node name="StaminaText" type="Label" parent="HUD/UI_Root/StatsContainer2/StaminaBar" unique_id=425254083]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -11.5
+offset_right = 20.0
+offset_bottom = 11.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HUDLog" type="Control" parent="HUD" unique_id=180756628]
+layout_mode = 3
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = 220.0
+offset_right = 350.0
+offset_bottom = 359.0
+grow_vertical = 2
+script = ExtResource("9_hklmv")
+
+[node name="LogText" type="RichTextLabel" parent="HUD/HUDLog" unique_id=2075840715]
+custom_minimum_size = Vector2(0, 139)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 2
+bbcode_enabled = true
+scroll_active = false
+scroll_following = true
+selection_enabled = true
+
 [node name="SystemMenu3D" parent="." unique_id=468209859 instance=ExtResource("9_usf6g")]
+
+[node name="AchievementTracker" type="Node" parent="." unique_id=26847325]
+script = ExtResource("10_b00hk")
+
+[node name="LevelUpLight" type="OmniLight3D" parent="." unique_id=481864763]
+light_energy = 0.0
+
+[node name="LevelUpParticles" type="GPUParticles3D" parent="." unique_id=768287533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+emitting = false
+amount = 400
+one_shot = true
+process_material = SubResource("ParticleProcessMaterial_fst78")
+draw_pass_1 = SubResource("SphereMesh_b00hk")

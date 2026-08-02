@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://i142sqq7tw28"]
+
+[ext_resource type="Script" uid="uid://c4m3qd4lqytsi" path="res://Codes/magicCods/base_projectile.gd" id="1_0jo5q"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_sa2ql"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_176j5"]
+
+[node name="BaseProjectileBall" type="Area3D" unique_id=225428610]
+script = ExtResource("1_0jo5q")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=825580412]
+mesh = SubResource("SphereMesh_sa2ql")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1634713873]
+shape = SubResource("BoxShape3D_176j5")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=99564763]

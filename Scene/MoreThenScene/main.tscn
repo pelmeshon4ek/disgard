@@ -111,9 +111,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.0894017, -14.83054)
 
 [node name="NPC" type="Node" parent="." unique_id=17478872]
 
-[node name="NPC" parent="NPC" unique_id=1606532963 node_paths=PackedStringArray("target") instance=ExtResource("6_raf6a")]
+[node name="NPC" parent="NPC" unique_id=1606532963 instance=ExtResource("6_raf6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58234, 3.1944842, -2.9255652)
-target = NodePath("../../player")
 dialogue_file = ExtResource("7_f06uu")
 
 [node name="AreaZone" type="Node" parent="." unique_id=312494535]
