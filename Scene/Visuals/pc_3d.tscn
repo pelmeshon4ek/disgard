@@ -1,16 +1,56 @@
 [gd_scene format=3 uid="uid://1orq2hy2dhah"]
 
-[ext_resource type="Script" uid="uid://cwfqk5xajmnk7" path="res://Codes/ForVisualsCodes/PC3D.gd" id="1_jp8lm"]
+[ext_resource type="Script" uid="uid://cwfqk5xajmnk7" path="res://Codes/ForVisualsCodes/HoloPC3D.gd" id="1_jp8lm"]
+[ext_resource type="Shader" uid="uid://bcndhfy05askv" path="res://Shader/MainMonitor.gdshader" id="2_kld4r"]
+[ext_resource type="Shader" uid="uid://uchqhestxtmc" path="res://Shader/ProjectionBeam.gdshader" id="3_jh4qa"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jp8lm"]
-billboard_mode = 2
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_jp8lm"]
+render_priority = 0
+shader = ExtResource("2_kld4r")
+shader_parameter/holo_color = Color(0, 0.7119997, 0.89, 0.8392157)
+shader_parameter/color_tint_amount = 0.8650000410875
+shader_parameter/emission_strength = 1.8
+shader_parameter/holo_alpha = 0.9
+shader_parameter/scanline_speed = 1.9620010431949986
+shader_parameter/scanline_count = 220.0
+shader_parameter/scanline_contrast = 0.022000001045
+shader_parameter/sweep_speed = 4.342000206245
+shader_parameter/sweep_density = 9.962000425695
+shader_parameter/flicker_amount = 0.08
 
 [sub_resource type="QuadMesh" id="QuadMesh_5p0td"]
-material = SubResource("StandardMaterial3D_jp8lm")
+material = SubResource("ShaderMaterial_jp8lm")
 size = Vector2(1.5, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qdj1s"]
+size = Vector3(1.5, 1, 0.1)
+
+[sub_resource type="Theme" id="Theme_kld4r"]
+default_font_size = 40
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_c0783"]
+bg_color = Color(0.122099996, 0.25431335, 0.37, 0.3137255)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_sa2ql"]
 radius = 2.5
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rmn6e"]
+render_priority = 0
+shader = ExtResource("3_jh4qa")
+shader_parameter/laser_color = Color(0, 0.27, 0.36, 1)
+shader_parameter/scan_speed = 0.10000000149012
+shader_parameter/laser_sharpness = 24.50000111625
+shader_parameter/flicker_speed = 8.83600037221
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jh4qa"]
+material = SubResource("ShaderMaterial_rmn6e")
+top_radius = 3.8
+bottom_radius = 0.1
+height = 1.3
 
 [node name="PC3D" type="Node3D" unique_id=1244834103]
 script = ExtResource("1_jp8lm")
@@ -20,8 +60,15 @@ script = ExtResource("1_jp8lm")
 [node name="MeshInstance3D" type="MeshInstance3D" parent="MainMonitor" unique_id=1188225789]
 mesh = SubResource("QuadMesh_5p0td")
 
+[node name="StaticBody3D" type="StaticBody3D" parent="MainMonitor/MeshInstance3D" unique_id=1284272374]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MainMonitor/MeshInstance3D/StaticBody3D" unique_id=972632808]
+shape = SubResource("BoxShape3D_qdj1s")
+
 [node name="SubViewport" type="SubViewport" parent="MainMonitor" unique_id=1779479537]
+transparent_bg = true
 size = Vector2i(1200, 800)
+render_target_update_mode = 4
 
 [node name="MainPC" type="Control" parent="MainMonitor/SubViewport" unique_id=2122365540]
 layout_mode = 3
@@ -31,7 +78,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="RichTextLabel" type="RichTextLabel" parent="MainMonitor/SubViewport/MainPC" unique_id=1838917018]
+[node name="Background" type="Panel" parent="MainMonitor/SubViewport/MainPC" unique_id=435539875]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_kld4r")
+theme_override_styles/panel = SubResource("StyleBoxFlat_c0783")
+
+[node name="RichTextLabel" type="RichTextLabel" parent="MainMonitor/SubViewport/MainPC/Background" unique_id=1838917018]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -39,13 +96,32 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="DopMonitor" type="Node3D" parent="." unique_id=387278698]
+[node name="OptionsContainer" type="VBoxContainer" parent="MainMonitor/SubViewport/MainPC/Background" unique_id=1850162703]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -144.0
+grow_horizontal = 2
+grow_vertical = 0
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="DopMonitor" unique_id=364663389]
+[node name="Button1" type="Button" parent="MainMonitor/SubViewport/MainPC/Background/OptionsContainer" unique_id=986133974]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_vertical = 0
 
-[node name="SubViewport" type="SubViewport" parent="DopMonitor" unique_id=1174372105]
+[node name="Button2" type="Button" parent="MainMonitor/SubViewport/MainPC/Background/OptionsContainer" unique_id=357778249]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+size_flags_vertical = 8
 
 [node name="InteractionArea" type="Area3D" parent="." unique_id=699995717]
+visible = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea" unique_id=944524821]
 shape = SubResource("SphereShape3D_sa2ql")
+
+[node name="ProjectionBeam" type="MeshInstance3D" parent="." unique_id=393762224]
+transform = Transform3D(0.2, 0, 0, 0, 0.2, 0, 0, 0, 0.002, 0, -0.6353201, 0)
+mesh = SubResource("CylinderMesh_jh4qa")

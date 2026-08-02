@@ -544,8 +544,6 @@ func _process(_delta):
 				var active_bar = book_read_menu.get_current_progress_bar()
 				if active_bar: active_bar.value = 0.0
 
-
-
 func _update_mouse_mode_for_menus():
 	if is_menu_open or is_book_open:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -825,16 +823,42 @@ func _physics_process(delta):
 			var collider = result.collider
 			var parent_board = collider.get_parent()
 			
-			# 1. Если целимся в диалог с НПС
-			if parent_board is DialogueBoard3D:
+			# -------------------------------------------------------------
+			# 🟢 НОВЫЙ БЛОК: 1. Если целимся в Голографический ПК (HoloPC3D)
+			# -------------------------------------------------------------
+			if collider is HoloPC3D or parent_board is HoloPC3D:
+				var pc = collider as HoloPC3D if collider is HoloPC3D else parent_board as HoloPC3D
+				var is_clicking = lmb_just_pressed or Input.is_action_just_pressed("interact")
+				pc.handle_raycast_interaction(result.position, is_clicking)
+			
+			# 2. Если целимся в диалог с НПС
+			elif parent_board is DialogueBoard3D:
 				var is_clicking = lmb_now or Input.is_action_just_pressed("interact")
 				parent_board.handle_crosshair_aim(result.position, is_clicking)
 			
-			# 2. Если целимся в 3D Меню Системы (когда оно открыто)
+			# 3. Если целимся в 3D Меню Системы (когда оно открыто)
 			elif system_menu_3d and system_menu_3d.is_open:
 				var click_pressed = Input.is_action_just_pressed("interact") or lmb_just_pressed
 				var click_released = Input.is_action_just_released("interact") or lmb_just_released
 				system_menu_3d.handle_crosshair_aim(collider, result.position, click_pressed, click_released)
+
+		if result and result.collider:
+					# 🔍 ТЕСТОВАЯ СТРОКА: покажет в консоли всё, во что врезается прицел
+			
+					var collider = result.collider
+					
+					# Поиск HoloPC3D вверх по дереву
+					var pc: HoloPC3D = null
+					var node_check: Node = collider
+					while node_check:
+						if node_check is HoloPC3D:
+							pc = node_check as HoloPC3D
+							break
+						node_check = node_check.get_parent()
+					
+					if pc:
+						var is_clicking = lmb_just_pressed or Input.is_action_just_pressed("interact")
+						pc.handle_raycast_interaction(result.position, is_clicking)
 
 	update_ui()
 	

@@ -104,7 +104,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/background = SubResource("StyleBoxFlat_hxw8o")
 theme_override_styles/fill = SubResource("StyleBoxFlat_h0ixl")
-show_percentage = false
 
 [node name="ExpText" type="Label" parent="LeftPanel/SubViewport/LeftUI/PanelContainer/MarginContainer/ScrollContainer/VBoxContainer/ExpRow/ExpBar" unique_id=1067615069]
 unique_name_in_owner = true
