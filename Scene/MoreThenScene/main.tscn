@@ -111,8 +111,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.0894017, -14.83054)
 
 [node name="NPC" type="Node" parent="." unique_id=17478872]
 
-[node name="NPC" parent="NPC" unique_id=1606532963 instance=ExtResource("6_raf6a")]
+[node name="NPC" parent="NPC" unique_id=1606532963 node_paths=PackedStringArray("target") instance=ExtResource("6_raf6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.58234, 3.1944842, -2.9255652)
+target = NodePath("../../player")
 dialogue_file = ExtResource("7_f06uu")
 
 [node name="AreaZone" type="Node" parent="." unique_id=312494535]
@@ -200,8 +201,9 @@ factions = Array[ExtResource("16_ocan0")]([SubResource("Resource_1u8w0")])
 
 [node name="Base" type="Node3D" parent="NPCFactory" unique_id=1849723435]
 
-[node name="NPC" parent="NPCFactory/Base" unique_id=1049136171 instance=ExtResource("6_raf6a")]
+[node name="NPC" parent="NPCFactory/Base" unique_id=1049136171 node_paths=PackedStringArray("target") instance=ExtResource("6_raf6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4785213, 0, 0)
+target = NodePath("../../../player")
 
 [node name="@CharacterBody3D@39958" parent="NPCFactory/Base" unique_id=1456612139 node_paths=PackedStringArray("target") instance=ExtResource("6_raf6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2003981, 0, 3.6944456)
