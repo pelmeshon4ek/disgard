@@ -40,6 +40,11 @@ func _on_left_ui_stat_upgrade(stat_name: String) -> void:
 	stat_upgrade_requested.emit(stat_name)
 
 func _setup_materials() -> void:
+	# 🔥 Включаем обновление 2D-текстуры для полоски опыта и статов!
+	if left_viewport: left_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if center_viewport: center_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	if right_viewport: right_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+
 	_apply_viewport_material(left_mesh, left_viewport)
 	_apply_viewport_material(center_mesh, center_viewport)
 	_apply_viewport_material(right_mesh, right_viewport)

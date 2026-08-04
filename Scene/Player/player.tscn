@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://cniqe3g3611a7" path="res://Scene/Player/HUDLog.gd" id="9_hklmv"]
 [ext_resource type="PackedScene" uid="uid://ds57hn46yo0iu" path="res://Scene/Visuals/SystemMenu3D.tscn" id="9_usf6g"]
 [ext_resource type="Script" uid="uid://bc0ja308cglie" path="res://Codes/PlayerCodes/AchievementTracker.gd" id="10_b00hk"]
+[ext_resource type="PackedScene" uid="uid://hvs2o54mlj8w" path="res://Scene/Visuals/MagicMenu.tscn" id="12_wagb4"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sa2ql"]
 shader = ExtResource("3_1jxqw")
@@ -50,15 +51,6 @@ border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
 border_color = Color(0.54901963, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ycdy4"]
-bg_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w48qg"]
-bg_color = Color(0.49803922, 0.49803922, 0.49803922, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yaehf"]
-bg_color = Color(0.49747366, 0.49747366, 0.49747366, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sweqy"]
 bg_color = Color(0.31617466, 0.13304946, 0.0651363, 1)
@@ -252,70 +244,8 @@ horizontal_alignment = 1
 layout_mode = 2
 text = "Возродиться"
 
-[node name="SpellBookMenu" type="PanelContainer" parent="HUD/UI_Root" unique_id=1891552215]
-custom_minimum_size = Vector2(250, 250)
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 8.0
-offset_top = -220.0
-offset_right = 275.0
-offset_bottom = 30.0
-grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI_Root/SpellBookMenu" unique_id=896099105]
-layout_mode = 2
-
-[node name="TabContainer" type="TabContainer" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer" unique_id=370141717]
-layout_mode = 2
-theme_override_colors/font_selected_color = Color(0.07289998, 0.81, 0.35545486, 1)
-theme_override_styles/panel = SubResource("StyleBoxFlat_ycdy4")
-theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_w48qg")
-theme_override_styles/tab_selected = SubResource("StyleBoxFlat_yaehf")
-current_tab = 0
-
-[node name="Digital Glitch" type="MarginContainer" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer" unique_id=270568964]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 5
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
-metadata/_tab_index = 0
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch" unique_id=141238929]
-layout_mode = 2
-
-[node name="GlitchInfoLabel" type="Label" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch/VBoxContainer" unique_id=1978987811]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.94, 0.046999954, 1)
-text = "Взлом симуляции: 
-введите цифровую
- цепочку (1, 2, 3, 4)  нажмите F 
-для каста"
-
-[node name="GlitchConsoleLabel" type="Label" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch/VBoxContainer" unique_id=395896899]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.047000065, 0.94, 0, 1)
-text = "ВВОД:_"
-
-[node name="Ancient Gestures" type="Container" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer" unique_id=1771268665]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 1
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer/Ancient Gestures" unique_id=664590528]
-layout_mode = 2
-
-[node name="Basic Magic" type="Container" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer" unique_id=688876969]
-visible = false
-layout_mode = 2
-metadata/_tab_index = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/UI_Root/SpellBookMenu/VBoxContainer/TabContainer/Basic Magic" unique_id=744914238]
-layout_mode = 2
-
 [node name="MagicHotbar" type="HBoxContainer" parent="HUD/UI_Root" unique_id=435375682]
+visible = false
 custom_minimum_size = Vector2(239, 40)
 custom_maximum_size = Vector2(400, 40)
 layout_mode = 1
@@ -423,6 +353,7 @@ border_color = Color(0.5528514, 0.5775725, 0.5940336, 1)
 editor_only = false
 
 [node name="NormalHotbar" type="HBoxContainer" parent="HUD/UI_Root" unique_id=85420953]
+visible = false
 custom_minimum_size = Vector2(319, 0)
 layout_mode = 1
 anchors_preset = 7
@@ -915,6 +846,7 @@ grow_horizontal = 0
 script = ExtResource("8_dw050")
 
 [node name="StatsContainer1" type="PanelContainer" parent="HUD/UI_Root" unique_id=676859636]
+visible = false
 custom_minimum_size = Vector2(700, 60)
 layout_mode = 1
 anchors_preset = 2
@@ -974,6 +906,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="StatsContainer2" type="PanelContainer" parent="HUD/UI_Root" unique_id=1234184265]
+visible = false
 custom_minimum_size = Vector2(700, 60)
 layout_mode = 1
 anchors_preset = 3
@@ -1075,3 +1008,5 @@ amount = 400
 one_shot = true
 process_material = SubResource("ParticleProcessMaterial_fst78")
 draw_pass_1 = SubResource("SphereMesh_b00hk")
+
+[node name="MagicMenu" parent="." unique_id=2083493667 instance=ExtResource("12_wagb4")]

@@ -76,75 +76,70 @@ func _check_aoe_and_self_damage() -> void:
 			if player.has_method("take_damage"):
 				player.take_damage(self_dmg)
 				
-# --- БОГАТАЯ ПАЛИТРА ЦВЕТОВ ПОД ВСЕ ТВОИ СТИХИИ ---
+# --- БОГАТАЯ ПАЛИТРА ЦВЕТОВ ПОД 8 СТИХИЙ ---
 func _setup_visuals() -> void:
 	if not mesh_instance: return
 
 	# 🔥 И для 42 (Куб), и для 43 (Стена) используем угловатый BoxMesh!
 	if sub_form in ["42", "43"]:
 		mesh_instance.mesh = BoxMesh.new()
+	elif sub_form == "44":
+		mesh_instance.mesh = CylinderMesh.new() # Для Лезвия/Диска
 	else:
-		mesh_instance.mesh = SphereMesh.new() # Для шара (41) и диска (44)
+		mesh_instance.mesh = SphereMesh.new() # Для шара (41)
 
 	var mat = StandardMaterial3D.new()
 	mat.emission_enabled = true
-	# ... (весь оставшийся ваш код покраски остается неизменным!)
 	
 	var color: Color = Color.WHITE
 	var emission_color: Color = Color.WHITE
 	var emission_energy: float = 1.5
 
 	match element_type:
-		# === БАЗОВЫЕ СТИХИИ ===
+		# === 8 ОСНОВНЫХ СТИХИЙ ===
 		"1": color = Color(1.0, 0.35, 0.0) # Огонь
 		"2": color = Color(0.0, 0.55, 1.0) # Вода
-		"3": color = Color(0.4, 0.3, 0.25); mat.emission_enabled = false # Камень
+		"3": color = Color(0.4, 0.3, 0.25); mat.emission_enabled = false # Земля
 		"4": color = Color(0.7, 0.95, 1.0, 0.4); mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA # Воздух
+		"5": color = Color(1.0, 0.9, 0.4); emission_energy = 3.0 # Свет (Золотистый)
+		"6": color = Color(0.15, 0.0, 0.2); emission_color = Color(0.5, 0.0, 0.6) # Тьма / Кровь (Фиолетово-черный)
+		"7": color = Color(1.0, 1.0, 0.2); emission_energy = 4.0 # Энергия / Молния (Ярко-желтый)
+		"8": color = Color(0.02, 0.0, 0.05); emission_color = Color(0.3, 0.0, 0.6); emission_energy = 5.0 # Пустота (Космос)
 
-		# === ТУМАНЫ И ОБЛАКА (ПОЛУПРОЗРАЧНЫЕ) ===
-		"24", "42": # Обычное Облако / Туман
+		# === ТУМАНЫ И ОБЛАКА ===
+		"24", "42":
 			color = Color(0.95, 0.95, 1.0, 0.35)
 			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"114", "141": # Горячий Туман (Пар с красным оттенком)
-			color = Color(1.0, 0.5, 0.3, 0.4)
-			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"124", "142": # Облако Кипятка (Ошпаривающий белый пар)
-			color = Color(1.0, 0.9, 0.8, 0.45)
-			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"224", "242": # Ледяное Облако (Морозный голубой пар)
-			color = Color(0.5, 0.85, 1.0, 0.4)
-			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"234", "243": # Ядовитый Воздух / Облако Яда (Густой ядовитый зеленый)
+		"234", "243":
 			color = Color(0.2, 1.0, 0.2, 0.4)
 			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"244": # Грозовое Облако (Темно-грозовое с электричеством)
-			color = Color(0.2, 0.2, 0.35, 0.65)
-			emission_color = Color(0.5, 0.5, 1.0)
-			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
-		"2244": # Облако Абсолютного Холода
-			color = Color(0.1, 0.8, 1.0, 0.5)
-			mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
 
-		# === ОСТАЛЬНЫЕ ГИБРИДЫ ===
-		"11": color = Color(0.0, 0.4, 1.0) # Синее пламя
-		"12", "21": color = Color(0.8, 0.95, 1.0) # Кипяток
-		"13", "31": color = Color(1.0, 0.2, 0.0) # Магма
-		"22": color = Color(0.5, 0.85, 1.0) # Лёд
-		"23", "32": color = Color(0.1, 1.0, 0.2) # Яд
-		"33": color = Color(0.3, 0.3, 0.3); mat.emission_enabled = false # Камень
-		"34", "43": color = Color(0.85, 0.7, 0.35); mat.emission_enabled = false # Песок
-		"44": color = Color(0.9, 0.2, 1.0) # Энергия
-
-		# === СУПЕР-СПЕЛЛЫ ===
-		"1111": # ☠️ ЧЕРНОЕ ПЛАМЯ
+		# === 8 СУПЕР-СПЕЛЛОВ (4 ОДИНАКОВЫЕ ЦИФРЫ) ===
+		"1111": # ☠️ ФИОЛЕТОВОЕ / ЧЕРНОЕ ПЛАМЯ
 			color = Color(0.05, 0.05, 0.05)
 			emission_color = Color(0.8, 0.0, 0.3)
-			emission_energy = 4.0
+			emission_energy = 5.0
 		"2222": color = Color(0.0, 0.8, 1.5) # ❄️ АБСОЛЮТНЫЙ НОЛЬ
 		"3333": color = Color(1.2, 1.5, 1.8) # 💎 АБСОЛЮТНЫЙ АЛМАЗ
 		"4444": color = Color(1.0, 0.8, 0.0) # ⚡ АБСОЛЮТНАЯ МОЛНИЯ
+		"5555": color = Color(1.0, 1.0, 0.8); emission_energy = 8.0 # ☀️ АБСОЛЮТНЫЙ СВЕТ
+		"6666": color = Color(0.01, 0.0, 0.02); emission_color = Color(0.6, 0.0, 0.8); emission_energy = 8.0 # 🕳️ АБСОЛЮТНАЯ БЕЗДНА
+		"7777": color = Color(0.8, 1.0, 0.1); emission_energy = 8.0 # 🔋 АБСОЛЮТНЫЙ ИМПУЛЬС
+		"8888": color = Color(0.0, 0.0, 0.0); emission_color = Color(0.5, 0.0, 1.0); emission_energy = 10.0 # 🌌 ЧЕРНАЯ ДЫРА
 
-		_: color = Color(0.9, 0.1, 0.4)
+		# === АВТО-ОПРЕДЕЛЕНИЕ ДЛЯ СЛОЖНЫХ СИНТЕЗИРОВАННЫХ КОДОВ (1123, 8818 и т.д.) ===
+		_:
+			if element_type.length() > 0:
+				match element_type[0]: # Красим по первой доминирующей цифре
+					"1": color = Color(1.0, 0.4, 0.0)
+					"2": color = Color(0.1, 0.5, 1.0)
+					"3": color = Color(0.4, 0.3, 0.2); mat.emission_enabled = false
+					"4": color = Color(0.7, 0.95, 1.0, 0.4); mat.transparency = StandardMaterial3D.TRANSPARENCY_ALPHA
+					"5": color = Color(1.0, 0.9, 0.4); emission_energy = 3.0
+					"6": color = Color(0.2, 0.0, 0.3); emission_color = Color(0.5, 0.0, 0.6)
+					"7": color = Color(1.0, 1.0, 0.3); emission_energy = 4.0
+					"8": color = Color(0.05, 0.0, 0.1); emission_color = Color(0.4, 0.0, 0.7); emission_energy = 5.0
+					_: color = Color(0.9, 0.1, 0.4)
 
 	mat.albedo_color = color
 	if mat.emission_enabled:

@@ -1,0 +1,179 @@
+[gd_scene format=3 uid="uid://hvs2o54mlj8w"]
+
+[ext_resource type="Script" uid="uid://bc6fs41cj8h8l" path="res://Codes/magicCods/magic_menu3D.gd" id="1_xe5lg"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_sa2ql"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nxsi7"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xe5lg"]
+bg_color = Color(0.49803922, 0.49803922, 0.49803922, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6hhnj"]
+bg_color = Color(0.49747366, 0.49747366, 0.49747366, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6hhnj"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xe5lg"]
+size = Vector3(1, 1, 0.001)
+
+[sub_resource type="QuadMesh" id="QuadMesh_xbw4p"]
+
+[node name="MagicMenu" type="Node3D" unique_id=2083493667]
+script = ExtResource("1_xe5lg")
+
+[node name="DigitalGlitch" type="Node3D" parent="." unique_id=1114385469]
+
+[node name="MagicMenu3D" type="MeshInstance3D" parent="DigitalGlitch" unique_id=406311521]
+mesh = SubResource("QuadMesh_sa2ql")
+
+[node name="SubViewport" type="SubViewport" parent="DigitalGlitch" unique_id=1526962381]
+transparent_bg = true
+size = Vector2i(270, 190)
+
+[node name="MagicMenu2D" type="Control" parent="DigitalGlitch/SubViewport" unique_id=1962418227]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SpellBookMenu" type="PanelContainer" parent="DigitalGlitch/SubViewport/MagicMenu2D" unique_id=875889472]
+custom_minimum_size = Vector2(250, 190)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = 24.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu" unique_id=1969043827]
+layout_mode = 2
+
+[node name="TabContainer" type="TabContainer" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer" unique_id=895040788]
+layout_mode = 2
+theme_override_colors/font_selected_color = Color(0.07289998, 0.81, 0.35545486, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_nxsi7")
+theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_xe5lg")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_6hhnj")
+current_tab = 0
+
+[node name="Digital Glitch" type="MarginContainer" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer" unique_id=515619210]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch" unique_id=1961071149]
+layout_mode = 2
+
+[node name="GlitchInfoLabel" type="Label" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch/VBoxContainer" unique_id=582526053]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0.94, 0.046999954, 1)
+text = "Взлом симуляции: 
+введите цифровую
+ цепочку (1, 2, 3, 4)  нажмите F 
+для каста"
+
+[node name="GlitchConsoleLabel" type="Label" parent="DigitalGlitch/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer/Digital Glitch/VBoxContainer" unique_id=768900043]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.047000065, 0.94, 0, 1)
+text = "ВВОД:_"
+
+[node name="AncientGestures" type="Node3D" parent="." unique_id=103250975]
+visible = false
+
+[node name="AncientGestures3D" type="MeshInstance3D" parent="AncientGestures" unique_id=41395275]
+mesh = SubResource("QuadMesh_6hhnj")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="AncientGestures/AncientGestures3D" unique_id=1650570396]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AncientGestures/AncientGestures3D/StaticBody3D" unique_id=518361443]
+shape = SubResource("BoxShape3D_xe5lg")
+
+[node name="SubViewport" type="SubViewport" parent="AncientGestures" unique_id=1955873865]
+
+[node name="MagicMenu2D" type="Control" parent="AncientGestures/SubViewport" unique_id=2002300603]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SpellBookMenu" type="PanelContainer" parent="AncientGestures/SubViewport/MagicMenu2D" unique_id=1433497105]
+custom_minimum_size = Vector2(250, 250)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -220.0
+offset_right = 275.0
+offset_bottom = 30.0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="AncientGestures/SubViewport/MagicMenu2D/SpellBookMenu" unique_id=1025351431]
+layout_mode = 2
+
+[node name="TabContainer" type="TabContainer" parent="AncientGestures/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer" unique_id=1927312975]
+layout_mode = 2
+theme_override_colors/font_selected_color = Color(0.07289998, 0.81, 0.35545486, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_nxsi7")
+theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_xe5lg")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_6hhnj")
+current_tab = 0
+
+[node name="Ancient Gestures" type="Container" parent="AncientGestures/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer" unique_id=305070789]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="AncientGestures/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer/Ancient Gestures" unique_id=986319016]
+layout_mode = 2
+
+[node name="BasicMagic" type="Node3D" parent="." unique_id=26010103]
+visible = false
+
+[node name="BasicMagic3D" type="MeshInstance3D" parent="BasicMagic" unique_id=567662768]
+mesh = SubResource("QuadMesh_xbw4p")
+
+[node name="SubViewport" type="SubViewport" parent="BasicMagic" unique_id=910594803]
+
+[node name="MagicMenu2D" type="Control" parent="BasicMagic/SubViewport" unique_id=80879653]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="SpellBookMenu" type="PanelContainer" parent="BasicMagic/SubViewport/MagicMenu2D" unique_id=1744517007]
+custom_minimum_size = Vector2(250, 250)
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -220.0
+offset_right = 275.0
+offset_bottom = 30.0
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BasicMagic/SubViewport/MagicMenu2D/SpellBookMenu" unique_id=159433502]
+layout_mode = 2
+
+[node name="TabContainer" type="TabContainer" parent="BasicMagic/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer" unique_id=903166588]
+layout_mode = 2
+theme_override_colors/font_selected_color = Color(0.07289998, 0.81, 0.35545486, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_nxsi7")
+theme_override_styles/tabbar_background = SubResource("StyleBoxFlat_xe5lg")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_6hhnj")
+current_tab = 0
+
+[node name="Basic Magic" type="Container" parent="BasicMagic/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer" unique_id=1936647854]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BasicMagic/SubViewport/MagicMenu2D/SpellBookMenu/VBoxContainer/TabContainer/Basic Magic" unique_id=163805312]
+layout_mode = 2

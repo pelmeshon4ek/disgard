@@ -61,9 +61,22 @@ func update_stats_ui(data: Dictionary) -> void:
 	if class_label: class_label.text = "Класс: " + str(data.get("class", "Предвестник"))
 	if points_label: points_label.text = "Свободных очков: " + str(data.get("free_points", 0))
 	
-	if data.has("exp") and data.has("max_exp") and exp_bar:
-		exp_bar.max_value = data["max_exp"]
-		exp_bar.value = data["exp"]
+	# 🎯 ОБНОВЛЕНИЕ ПОЛОСЫ ОПЫТА (EXP BAR)
+	if exp_bar and data.has("exp") and data.has("max_exp"):
+		var cur_exp = data.get("exp", 0)
+		var max_exp_val = max(data.get("max_exp", 100), 1) # Защита от деления на 0
+		
+		exp_bar.max_value = max_exp_val
+		exp_bar.value = cur_exp
+		exp_bar.show_percentage = true # Включаем % на полоске
+		
+		# Если внутри ExpBar есть текст-ярлык для вывода точных цифр
+		var exp_label = exp_bar.get_node_or_null("ExpLabel") as Label
+		if exp_label:
+			var percent = int((float(cur_exp) / float(max_exp_val)) * 100.0)
+			exp_label.text = "%d / %d (%d%%)" % [cur_exp, max_exp_val, percent]
+			
+		exp_bar.queue_redraw() # Заставляем UI мгновенно перерисовать цветную полоску
 
 	if str_label: str_label.text = "Сила: " + str(data.get("str", 1))
 	if per_label: per_label.text = "Восприятие: " + str(data.get("per", 1))
@@ -80,17 +93,15 @@ func update_stats_ui(data: Dictionary) -> void:
 			achievements_display.visible = false
 		else:
 			achievements_display.visible = true
-			# ⬇️ Добавили \n в начало для отступа сверху
 			var text_builder: String = "\n[font_size=32][color=gold][b]🏆 ДОСТИЖЕНИЯ[/b][/color][/font_size]\n"
 			for ach in ach_list:
-				# ⬇️ Убрали лишнюю пустую строку в конце (оставили один \n)
 				text_builder += """[font_size=34][color=orange]• %s[/color][/font_size]
 [font_size=29][i][color=gray]%s[/color][/i][/font_size]
 [font_size=29][color=lime]Бонус: %s[/color][/font_size]
 """ % [ach["title"], ach["description"], ach["bonus_text"]]
 			achievements_display.text = text_builder
 
-	# 4. ВТОРОСТЕПЕННЫЕ СТАТЫ И КОШЕЛЕК (Всегда внизу!)
+	# 4. ВТОРОСТЕПЕННЫЕ СТАТЫ И КОШЕЛЕК
 	if wallet_display:
 		wallet_display.text = """
 [font_size=35][color=yellow][b] ВТОРОСТЕПЕННЫЕ ПАРАМЕТРЫ[/b][/color]

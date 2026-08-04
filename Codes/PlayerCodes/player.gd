@@ -16,6 +16,7 @@ extends CharacterBody3D
 
 var current_code_string: String = ""  # Строка, куда собираются цифры заклинаний
 var is_casting_magic: bool = false    # Блокировка движения на время каста
+@onready var magic_menu: MagicMenu = $MagicMenu # Укажи путь к узлу MagicMenu
 
 @onready var cast_bar: ProgressBar = $HUD/UI_Root/CastBar
 @onready var flamethrower_particles: CPUParticles3D = $Head/CastPoint/FlamethrowerParticles
@@ -37,7 +38,7 @@ var is_casting_magic: bool = false    # Блокировка движения н
 # --- Ссылки на меню смерти ---
 @onready var death_menu: PanelContainer = $HUD/UI_Root/DeathMenu
 @onready var respawn_button: Button = $HUD/UI_Root/DeathMenu/VBoxContainer/RespawnButton
-@onready var spell_book_menu: PanelContainer = $HUD/UI_Root/SpellBookMenu
+@onready var spell_book_menu: PanelContainer = get_node_or_null("HUD/UI_Root/SpellBookMenu") as PanelContainer
 
 # --- Визуальные узлы ---
 @onready var level_up_light: OmniLight3D = $LevelUpLight
@@ -143,8 +144,8 @@ var _prev_lmb_pressed: bool = false
 
 # --- СИСТЕМА ДИАЛОГОВ ---
 var is_in_dialogue: bool = false
-var is_transitioning_to_dialogue: bool = false 
-var dialogue_transition_tween: Tween           
+var is_transitioning_to_dialogue: bool = false
+var dialogue_transition_tween: Tween
 var dialogue_focus_pos: Vector3 = Vector3.ZERO
 var dialogue_base_yaw: float = 0.0
 var dialogue_base_pitch: float = 0.0
@@ -283,11 +284,19 @@ func _upgrade_stat(stat_name: String):
 	sync_stats_to_menu()
 	update_ui()
 	
+func add_exp(amount: float) -> void:
+	current_exp += amount
+	if current_exp >= max_exp:
+		level_up()
+	else:
+		sync_stats_to_menu() # Обновляем полоску в 3D-меню
+
 func level_up():
 	current_level += 1
 	attribute_points += 5
 	max_exp = 100.0 + (current_level * 50.0)
 	current_exp = 0.0
+
 	
 	calculate_stats_from_attributes()
 	
@@ -316,10 +325,57 @@ func _play_level_up_vfx():
 	if level_up_particles:
 		level_up_particles.restart() # Запускает разовый всплеск частиц inward
 
+
 func _input(event):
 	if is_dead: return
+	
+	# --- 1. КЛАВИША Q (ОТКРЫТИЕ И ЗАКРЫТИЕ 3D МЕНЮ) ---
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Q and not is_in_dialogue:
+			if magic_menu:
+				magic_menu.toggle(cam_1p)
+				if magic_menu.is_open and magic_manager:
+					magic_manager.reset_input()
+			get_viewport().set_input_as_handled()
+			return
 
-	# 🔥 ПРИОРИТЕТ №1: ЕСЛИ 3D-МЕНЮ ОТКРЫТО И ПРИЦЕЛ НА ПАНЕЛИ — СРАЗУ КРУТИМ МЕНЮ И ВЫХОДИМ!
+		# --- 2. ВВОД ЦИФР И КАСТ НА F (ТОЛЬКО КОГДА МЕНЮ ОТКРЫТО) ---
+		if magic_menu and magic_menu.is_open and magic_manager:
+			# Проверяем, зажат ли ALT или SHIFT
+			var is_mod = Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_SHIFT)
+
+			match event.keycode:
+				KEY_1:
+					magic_manager.process_magic_input("code_5" if is_mod else "code_1")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_2:
+					magic_manager.process_magic_input("code_6" if is_mod else "code_2")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_3:
+					magic_manager.process_magic_input("code_7" if is_mod else "code_3")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_4:
+					magic_manager.process_magic_input("code_8" if is_mod else "code_4")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_SPACE:
+					magic_manager.process_magic_input("code_space")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_F, KEY_ENTER, KEY_KP_ENTER:
+					print("ИГРОК: Нажата F для каста! Код отправлен в Менеджер.")
+					magic_manager.process_magic_input("code_enter")
+					get_viewport().set_input_as_handled()
+					return
+				KEY_BACKSPACE:
+					magic_manager.process_magic_input("code_backspace")
+					get_viewport().set_input_as_handled()
+					return
+
+	# 🔥 ПРИОРИТЕТ #1: ЕСЛИ 3D-МЕНЮ ОТКРЫТО И ПРИЦЕЛ НА ПАНЕЛИ — СРАЗУ КРУТИМ МЕНЮ И ВЫХОДИМ!
 	if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
 		if event is InputEventMouseButton and event.is_pressed():
 			if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
@@ -335,7 +391,7 @@ func _input(event):
 				velocity.y = FLY_LAUNCH_IMPULSE
 
 	# Вращение мыши (МЕХАНИКА «ЯБЛОКА НА ТАРЕЛКЕ» РАБОТАЕТ ВЕЗДЕ)
-	if event is InputEventMouseMotion and not is_menu_open and not is_spellbook_open and not is_book_open:
+	if event is InputEventMouseMotion and not is_menu_open and not is_book_open:
 		if is_transitioning_to_dialogue:
 			return
 
@@ -371,71 +427,45 @@ func _input(event):
 				if event.button_index == MOUSE_BUTTON_WHEEL_UP and magic_hotbar: magic_hotbar.change_active_slot(-1)
 				elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and magic_hotbar: magic_hotbar.change_active_slot(1)
 				get_viewport().set_input_as_handled()
-			
-			if event is InputEventKey and event.pressed and magic_hotbar:
-				match event.keycode:
-					KEY_1: magic_hotbar.set_active_slot(0)
-					KEY_2: magic_hotbar.set_active_slot(1)
-					KEY_3: magic_hotbar.set_active_slot(2)
-		else:
-			if event is InputEventMouseButton and event.is_pressed() and normal_hotbar:
-				# Если прицел смотрит на 3D-меню — блокируем переключение оружия!
-				if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
-					return
 				
-				if event.button_index == MOUSE_BUTTON_WHEEL_UP:
-					var next_slot = (normal_hotbar.active_item_index - 1)
-					if next_slot < 0: next_slot = 5
-					normal_hotbar.set_active_slot(next_slot)
-					get_viewport().set_input_as_handled()
-				elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-					var next_slot = (normal_hotbar.active_item_index + 1) % 6
-					normal_hotbar.set_active_slot(next_slot)
-					get_viewport().set_input_as_handled()
-			
-			if event is InputEventKey and event.pressed and normal_hotbar:
-				match event.keycode:
-					KEY_1: normal_hotbar.set_active_slot(0)
-					KEY_2: normal_hotbar.set_active_slot(1)
-					KEY_3: normal_hotbar.set_active_slot(2)
-					KEY_4: normal_hotbar.set_active_slot(3)
-					KEY_5: normal_hotbar.set_active_slot(4)
-					KEY_6: normal_hotbar.set_active_slot(5)
+	# --- ОБРАБОТКА МЫШИ (Скролл хотбара) ---
+	if event is InputEventMouseButton and event.is_pressed():
+		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and normal_hotbar:
+			var next_slot = (normal_hotbar.active_item_index + 1) % 6
+			normal_hotbar.set_active_slot(next_slot)
+			get_viewport().set_input_as_handled()
+		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and normal_hotbar:
+			var next_slot = (normal_hotbar.active_item_index - 1)
+			if next_slot < 0: next_slot = 5
+			normal_hotbar.set_active_slot(next_slot)
+			get_viewport().set_input_as_handled()
+					
+	# --- ПЕРЕКЛЮЧЕНИЕ СЛОТОВ ХОТБАРА ПО ЦИФРАМ (1-6) ТОЛЬКО КОГДА 3D МЕНЮ ЗАКРЫТО ---
+	if event is InputEventKey and event.pressed and normal_hotbar and (not magic_menu or not magic_menu.is_open):
+		match event.keycode:
+			KEY_1: normal_hotbar.set_active_slot(0)
+			KEY_2: normal_hotbar.set_active_slot(1)
+			KEY_3: normal_hotbar.set_active_slot(2)
+			KEY_4: normal_hotbar.set_active_slot(3)
+			KEY_5: normal_hotbar.set_active_slot(4)
+			KEY_6: normal_hotbar.set_active_slot(5)
 
-	# НОВАЯ СТРОКА (Добавили "code_space"):
-	if is_spellbook_open and magic_manager:
-		for action in ["code_1", "code_2", "code_3", "code_4", "code_space", "code_enter", "code_backspace"]:
-			if event.is_action_pressed(action):
-				magic_manager.process_magic_input(action)
-			
-		if Input.is_action_just_pressed("change_shoulder") and not is_menu_open and not is_dead:
-			is_view_3rd_person = !is_view_3rd_person
-			if is_view_3rd_person and cam_3p:
-				cam_3p.make_current()
-			elif cam_1p:
-				cam_1p.make_current()
-				
 	# --- ЕДИНЫЙ ОБРАБОТЧИК СКРОЛЛА (МЕНЮ / МАГИЧЕСКИЙ ХОТБАР / ОБЫЧНЫЙ ХОТБАР) ---
 	if event is InputEventMouseButton and event.is_pressed():
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			
-			# 1. ПРИОРИТЕТ #1: Если прицел на 3D-МЕНЮ — крутим меню и ГЛУШИМ ВСЕ ХОТБАРЫ!
 			if system_menu_3d and system_menu_3d.is_open and system_menu_3d.is_aiming_at_panel:
 				system_menu_3d.handle_scroll_input(event.button_index)
 				get_viewport().set_input_as_handled()
-				return # Прерываем ввод! Никакой хотбар не сработает!
+				return
 			
-			# 2. ПРИОРИТЕТ #2: Если прицел МИМО меню — работаем с хотбарами в игре
 			if not is_spellbook_open and not is_in_dialogue:
 				if Input.is_key_pressed(KEY_ALT):
-					# Магический хотбар (Alt + Скролл)
 					if event.button_index == MOUSE_BUTTON_WHEEL_UP and magic_hotbar:
 						magic_hotbar.change_active_slot(-1)
 					elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and magic_hotbar:
 						magic_hotbar.change_active_slot(1)
 					get_viewport().set_input_as_handled()
 				else:
-					# Обычный хотбар (Просто Скролл)
 					if normal_hotbar:
 						if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 							var next_slot = (normal_hotbar.active_item_index - 1)
@@ -447,13 +477,17 @@ func _input(event):
 							normal_hotbar.set_active_slot(next_slot)
 							get_viewport().set_input_as_handled()
 				
-# Одиночное нажатие клавиши L для уровня
+	# Одиночное нажатие клавиши L для уровня
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_L:
 			level_up()
 
 func _process(_delta):
 	if is_dead: return
+	
+	# 🟢 ДОБАВЬ ЭТУ СТРОЧКУ: Если 3D-меню открыто — обновляем опыт и статы в живом времени!
+	if system_menu_3d and system_menu_3d.is_open:
+		sync_stats_to_menu()
 	
 	if Input.is_action_just_pressed("toggle_character_menu") and not is_in_dialogue:
 		# Закрываем другие меню, если они были открыты
@@ -490,7 +524,7 @@ func _process(_delta):
 					book_read_menu.visible = is_book_open
 					if is_book_open:
 						book_read_menu.open_book("rookie_chronicles")
-				_update_mouse_mode_for_menus()
+
 
 	if Input.is_action_just_pressed("toggle_spellbook") and not is_book_open and not is_in_dialogue:
 		if is_menu_open:
@@ -555,13 +589,13 @@ func _physics_process(delta):
 		if is_flying: is_flying = false
 		
 		# ЖЕСТКО ОБНУЛЯЕМ СКОРОСТЬ, чтобы игрок не взлетал и не скользил
-		velocity = Vector3.ZERO 
+		velocity = Vector3.ZERO
 		
 		# Всегда обновляем поворот головы во время диалога
 		if head:
 			head.rotation.y = head_yaw
 
-		if not is_on_floor(): 
+		if not is_on_floor():
 			velocity.y -= gravity * delta
 			
 		move_and_slide()
@@ -719,7 +753,7 @@ func _physics_process(delta):
 	stamina = clamp(stamina, 0, max_stamina)
 	mana = clamp(mana, 0, max_mana)
 
-	# НОВАЯ СТРОКА (Запрещаем прыгать, если открыта книга, меню или идет каст магии):
+	# --- ПРЫЖОК (Запрещаем прыгать, если открыта книга, меню или идет каст магии) ---
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_crouching and not is_spellbook_open and not is_casting_magic and not is_menu_open and not is_book_open:
 		if stamina >= JUMP_STAMINA_COST:
 			var active_jump_force = jump_velocity if not is_exhausted else (jump_velocity / 2.0)
@@ -730,35 +764,37 @@ func _physics_process(delta):
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 		
+	# --- КАСТ МАКСИМАЛЬНОГО ЗАКЛИНАНИЯ ИЗ ХОТБАРА НА ENTER ---
 	if Input.is_action_just_pressed("code_enter") and not is_spellbook_open and not is_menu_open and not is_book_open and not is_dead and magic_hotbar:
 		var active_code = magic_hotbar.get_active_spell_code()
 		if active_code != "":
 			var code_len = active_code.length()
 			cast_speed_modifier = clamp(1.0 - (code_len * 0.1), 0.1, 1.0)
 			is_casting_magic = true
- 		
+		
 			var cast_duration = (code_len * 0.416) - 0.333
 			cast_duration = max(cast_duration, 0.5)
- 		
+
 			if cast_bar:
 				cast_bar.max_value = cast_duration
 				cast_bar.value = 0.0
 				cast_bar.visible = true
- 			
+		
 				var cast_tween = create_tween()
 				cast_tween.tween_property(cast_bar, "value", cast_duration, cast_duration)
- 		
+	
 			await get_tree().create_timer(cast_duration).timeout
- 		
+
 			if cast_bar:
 				cast_bar.visible = false
- 		
+	
 			if magic_manager:
 				magic_manager.cast_spell_by_code(active_code)
- 		
+	
 			cast_speed_modifier = 1.0
 			is_casting_magic = false
 		
+	# --- ПОКАЧИВАНИЕ И НАКЛОНЫ КАМЕРЫ ---
 	if main_cam:
 		if is_on_floor() and velocity.length() > 0.1:
 			bob_time += delta * velocity.length()
@@ -803,7 +839,7 @@ func _physics_process(delta):
 		elif cam_1p:
 			cam_1p.make_current()
 
-# --- ЕДИНЫЙ РЕЙКАСТ ПРИЦЕЛА ДЛЯ 3D-ИНТЕРФЕЙСОВ (ДИАЛОГИ И МЕНЮ СИСТЕМЫ) ---
+	# --- ЕДИНЫЙ РЕЙКАСТ ПРИЦЕЛА ДЛЯ 3D-ИНТЕРФЕЙСОВ (ПК, ДИАЛОГИ, МЕНЮ, AncientGestures) ---
 	var active_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 	if active_cam:
 		var space_state = get_world_3d().direct_space_state
@@ -823,11 +859,16 @@ func _physics_process(delta):
 			var collider = result.collider
 			var parent_board = collider.get_parent()
 			
-			# -------------------------------------------------------------
-			# 🟢 НОВЫЙ БЛОК: 1. Если целимся в Голографический ПК (HoloPC3D)
-			# -------------------------------------------------------------
-			if collider is HoloPC3D or parent_board is HoloPC3D:
-				var pc = collider as HoloPC3D if collider is HoloPC3D else parent_board as HoloPC3D
+			# 1. Если целимся в Голографический ПК (HoloPC3D)
+			var pc: HoloPC3D = null
+			var node_check: Node = collider
+			while node_check:
+				if node_check is HoloPC3D:
+					pc = node_check as HoloPC3D
+					break
+				node_check = node_check.get_parent()
+					
+			if pc:
 				var is_clicking = lmb_just_pressed or Input.is_action_just_pressed("interact")
 				pc.handle_raycast_interaction(result.position, is_clicking)
 			
@@ -842,23 +883,13 @@ func _physics_process(delta):
 				var click_released = Input.is_action_just_released("interact") or lmb_just_released
 				system_menu_3d.handle_crosshair_aim(collider, result.position, click_pressed, click_released)
 
-		if result and result.collider:
-					# 🔍 ТЕСТОВАЯ СТРОКА: покажет в консоли всё, во что врезается прицел
-			
-					var collider = result.collider
-					
-					# Поиск HoloPC3D вверх по дереву
-					var pc: HoloPC3D = null
-					var node_check: Node = collider
-					while node_check:
-						if node_check is HoloPC3D:
-							pc = node_check as HoloPC3D
-							break
-						node_check = node_check.get_parent()
-					
-					if pc:
-						var is_clicking = lmb_just_pressed or Input.is_action_just_pressed("interact")
-						pc.handle_raycast_interaction(result.position, is_clicking)
+			# 🟢 4. Если целимся в школу AncientGestures (в 3D Меню Магии)
+			elif magic_menu and magic_menu.is_open:
+				var is_ancient = collider.name.contains("AncientGestures") or (parent_board and parent_board.name.contains("AncientGestures"))
+				if is_ancient:
+					var click_pressed = lmb_just_pressed or Input.is_action_just_pressed("interact")
+					var click_released = lmb_just_released or Input.is_action_just_released("interact")
+					magic_menu.handle_ancient_gestures_aim(collider, result.position, click_pressed, click_released)
 
 	update_ui()
 	
