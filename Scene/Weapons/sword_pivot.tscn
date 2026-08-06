@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://bnjb5bui6sq7j"]
+
+[ext_resource type="Script" uid="uid://cxrc5hdrli0bg" path="res://Codes/Weapons/SwordPivot.gd" id="1_2fb13"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+size = Vector3(0.05, 1, 0.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ov4ip"]
+size = Vector3(0.15, 0.1, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sa2ql"]
+top_radius = 0.02
+bottom_radius = 0.02
+height = 0.5
+
+[node name="SwordPivot" type="Node3D" unique_id=1805000655]
+script = ExtResource("1_2fb13")
+
+[node name="SwordMesh" type="MeshInstance3D" parent="." unique_id=1602142268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007674098, 0.51757, 0.00047302246)
+mesh = SubResource("BoxMesh_sa2ql")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=876306092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007674098, 0.067560926, 0.00047302246)
+mesh = SubResource("BoxMesh_ov4ip")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="." unique_id=476499540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007674098, -0.04903467, 0.00047302246)
+mesh = SubResource("CylinderMesh_sa2ql")

@@ -1,12 +1,32 @@
 extends CharacterBody3D
 
+# ===================================================
+# 🎭 РЕЖИМЫ ИГРОКА (Меняются в Инспекторе или кодом)
+# ===================================================
+enum PlayerMode {
+	PEACEFUL,        # Мирный (город, квартира, без оружия и магии)
+	MELEE_DESTROYER, # Разрушитель / Мечник (Меч + Прицельная линия)
+	CONSOLE_MAGE     # Консольный Маг (Ввод цифр 1-8, магия)
+}
+
+@export var current_mode: PlayerMode = PlayerMode.CONSOLE_MAGE:
+	set(val):
+		current_mode = val
+		if is_inside_tree():
+			_update_mode_visuals()
+
 # --- Ссылки на базовые узлы ---
 @onready var head: Node3D = $Head
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var cam_1p: Camera3D = $Head/Camera3D
 @onready var cam_3p: Camera3D = $Head/Camera3D_3P
 
-@onready var system_menu_3d: SystemMenu3D = $SystemMenu3D# Укажи правильный путь к узлу
+@onready var system_menu_3d: SystemMenu3D = $SystemMenu3D
+
+# --- Ссылка на Все, что связано с мечом ---
+@onready var sword_pivot: Node3D = $Head/Camera3D/WeaponSocket/SwordPivot
+var _swing_side: bool = false # Флаг чередования удара (слева-направо / справа-налево)
+var _is_attacking: bool = false # Защита от спама кнопкой во время удара
 
 # --- Ссылка на Менеджер Магии ---
 @onready var magic_manager: Node = $MagicManager
@@ -16,13 +36,13 @@ extends CharacterBody3D
 
 var current_code_string: String = ""  # Строка, куда собираются цифры заклинаний
 var is_casting_magic: bool = false    # Блокировка движения на время каста
-@onready var magic_menu: MagicMenu = $MagicMenu # Укажи путь к узлу MagicMenu
+@onready var magic_menu: MagicMenu = $MagicMenu
 
 @onready var cast_bar: ProgressBar = $HUD/UI_Root/CastBar
 @onready var flamethrower_particles: CPUParticles3D = $Head/CastPoint/FlamethrowerParticles
 @onready var flamethrower_area: Area3D = $Head/FlamethrowerArea
 
-# --- Ссылки на 2D элементы UI (Полоски и Тексты) ---
+# --- Ссылки на 2D элементы UI ---
 @onready var health_bar = $HUD/UI_Root/StatsContainer1/HealthBar
 @onready var health_text: Label = $HUD/UI_Root/StatsContainer1/HealthBar/HealthText
 
@@ -158,6 +178,13 @@ const CAMERA_RETURN_SPEED = 9.0
 const MAX_EXTRA_Y = 0.35
 const MAX_EXTRA_X = 0.25
 
+# --- ПРИЦЕЛ МЕЧНИКА ---
+@export var attack_range: float = 4.0 # Дистанция атаки меча в метрах (поставь 4.0, 5.0 или сколько хочешь!)
+var targeting_decal: Decal # Проектор линии из SAO!
+var last_hit_point: Vector3 = Vector3.ZERO
+var is_targeting_enemy: bool = false
+var current_target_enemy: Node3D = null
+
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if death_menu: death_menu.visible = false
@@ -176,19 +203,69 @@ func _ready():
 	if head:
 		head.rotation.y = PI
 
+	# Внутри _ready():
+	var ray = get_node_or_null("Head/Camera3D/RayCast3D") as RayCast3D
+	if ray:
+		ray.add_exception(self) # 🛡️ ИГРОК ИСКЛЮЧЕН! Луч физически не видит твою капсулу!
+
 	# 👥 СОЗДАНИЕ ЕДИНОЙ ТОНКОЙ ТЕНИ
 	_setup_capsule_shadow()
+	_setup_targeting_line()
+	_update_mode_visuals()
 
+func _setup_targeting_line() -> void:
+	targeting_decal = Decal.new()
+	
+	# 🟢 Делаем глубину проекции тонкой (0.15m)! Теперь она не достает до меча!
+	targeting_decal.size = Vector3(0.8, 0.04, 0.15) 
+	
+	# 🟢 Игнорируем оружие и игрока (Проецируем ТОЛЬКО на Слой 1):
+	targeting_decal.cull_mask = 1 
+	
+	var grad_tex = GradientTexture2D.new()
+	grad_tex.width = 256
+	grad_tex.height = 32
+	var grad = Gradient.new()
+	grad.colors = [Color(0,0,0,0), Color(0.0, 0.9, 1.0, 1.0), Color(0,0,0,0)]
+	grad_tex.gradient = grad
+	
+	targeting_decal.texture_emission = grad_tex
+	targeting_decal.emission_energy = 8.0
+	targeting_decal.visible = false
+	get_tree().root.add_child.call_deferred(targeting_decal)
+
+func _update_mode_visuals() -> void:
+	var weapon_socket = get_node_or_null("Head/Camera3D/WeaponSocket")
+	
+	match current_mode:
+		PlayerMode.PEACEFUL:
+			# === F3: РЕАЛЬНЫЙ МИР / ПУСТОТА (Без HUD, Без Магии, Без Меча) ===
+			if normal_hotbar: normal_hotbar.visible = false
+			if magic_hotbar: magic_hotbar.visible = false
+			if weapon_socket: weapon_socket.visible = false
+
+		PlayerMode.MELEE_DESTROYER:
+			# === F2: МЕЧНИК (Обычный хотбар + Меч) ===
+			if normal_hotbar: normal_hotbar.visible = true
+			if magic_hotbar: magic_hotbar.visible = false
+			if weapon_socket: weapon_socket.visible = true
+
+		PlayerMode.CONSOLE_MAGE:
+			# === F1: КОНСОЛЬНЫЙ МАГ (Обычный хотбар + Магический хотбар) ===
+			if normal_hotbar: normal_hotbar.visible = true
+			if magic_hotbar: magic_hotbar.visible = true
+			if weapon_socket: weapon_socket.visible = false
+
+	print("🔄 Режим игрока обновлен на: ", current_mode)
 
 func _setup_capsule_shadow():
 	var visuals_node = get_node_or_null("Visuals")
 	if visuals_node:
-		# Рекурсивно отключаем тени у ВСЕХ мешей в модели
 		_disable_shadows_recursive(visuals_node)
 
 	shadow_caster = MeshInstance3D.new()
 	var cap = CapsuleMesh.new()
-	cap.radius = 0.22 # Тонкая аккуратная капсула
+	cap.radius = 0.22
 	cap.height = 1.70
 	shadow_caster.mesh = cap
 	shadow_caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
@@ -216,14 +293,12 @@ func calculate_stats_from_attributes():
 	crouch_speed = BASE_CROUCH_SPEED + (agi_factor * 0.15)
 	jump_velocity = BASE_JUMP_VELOCITY + (agi_factor * 0.15)
 
-	# После перерасчета характеристик просто обновляем UI
 	update_ui()
+
 func sync_stats_to_menu():
-	# Если 3D-меню нет — сразу выходим, чтобы не было ошибок
 	if not system_menu_3d:
 		return
 
-	# Считаем второстепенные статы Дисгардиума
 	var calculated_damage = stat_str * 3 + 10
 	var calculated_speed_bonus = int((walk_speed - BASE_WALK_SPEED) * 10)
 	var calculated_crit = stat_luk * 2 + 5
@@ -245,27 +320,22 @@ func sync_stats_to_menu():
 		"agi": stat_agi,
 		"luk": stat_luk,
 		
-		# ЛитРПГ Статы:
 		"hp_regen": MAX_HEALTH_REGEN_SPEED,
 		"base_damage": calculated_damage,
 		"speed_bonus": calculated_speed_bonus,
 		"crit_chance": calculated_crit,
 		
-		# Кошелек:
 		"gold": 3,
 		"silver": 2,
 		"copper": 1,
 		
-		# Забираем открытые ачивки из трекера:
 		"achievements": $AchievementTracker.get_unlocked_achievements() if has_node("AchievementTracker") else []
 	}
 
-	# 2. Находим LeftUI и передаем данные
 	var left_ui = system_menu_3d.find_child("LeftUI")
 	if left_ui:
 		left_ui.update_stats_ui(stats_data)
 
-		
 func _upgrade_stat(stat_name: String):
 	print("3. Прокачка игрока: ", stat_name)
 	if attribute_points <= 0: return
@@ -289,7 +359,7 @@ func add_exp(amount: float) -> void:
 	if current_exp >= max_exp:
 		level_up()
 	else:
-		sync_stats_to_menu() # Обновляем полоску в 3D-меню
+		sync_stats_to_menu()
 
 func level_up():
 	current_level += 1
@@ -297,41 +367,43 @@ func level_up():
 	max_exp = 100.0 + (current_level * 50.0)
 	current_exp = 0.0
 
-	
 	calculate_stats_from_attributes()
 	
-	# Восстановление всех ресурсов до максимума
 	health = max_health
 	mana = max_mana
-	stamina = stamina # Если есть max_stamina, поставь max_stamina
+	stamina = max_stamina # Восстановление выносливости
 	if "max_eat" in self and "eat" in self:
 		eat = max_eat
 		
-	# Синхронизируем UI
 	update_ui()
 	sync_stats_to_menu()
 	
-	# ⬇️ ДОБАВЛЯЕМ СООБЩЕНИЕ В СИСТЕМНЫЙ ЛОГ:
-	SystemLog.log_system("Поздравляем! Вы достигли %d-го уровня! Доступно +5 очков характеристик." % current_level)
+	if get_node_or_null("/root/SystemLog"):
+		get_node_or_null("/root/SystemLog").log_system("Поздравляем! Вы достигли %d-го уровня! Доступно +5 очков характеристик." % current_level)
 	
-	# Запускаем золотую вспышку света!
 	_play_level_up_vfx()
 
-# Эффект золотой вспышки через Tween
-@onready var level_up_particles: GPUParticles3D = $LevelUpParticles
-
-
 func _play_level_up_vfx():
-	if level_up_particles:
-		level_up_particles.restart() # Запускает разовый всплеск частиц inward
+	var level_particles = get_node_or_null("LevelUpParticles") as GPUParticles3D
+	if level_particles:
+		level_particles.restart()
 
 
 func _input(event):
 	if is_dead: return
-	
-	# --- 1. КЛАВИША Q (ОТКРЫТИЕ И ЗАКРЫТИЕ 3D МЕНЮ) ---
+
+	# --- ТЕСТОВЫЕ КЛАВИШИ ПЕРЕКЛЮЧЕНИЯ РЕЖИМОВ (F1, F2, F3) ---
 	if event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_Q and not is_in_dialogue:
+		if event.keycode == KEY_F1:
+			current_mode = PlayerMode.CONSOLE_MAGE
+		elif event.keycode == KEY_F2:
+			current_mode = PlayerMode.MELEE_DESTROYER
+		elif event.keycode == KEY_F3:
+			current_mode = PlayerMode.PEACEFUL
+
+	# --- 1. КЛАВИША Q (Только если мы в режиме МАГА) ---
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_Q and not is_in_dialogue and current_mode == PlayerMode.CONSOLE_MAGE:
 			if magic_menu:
 				magic_menu.toggle(cam_1p)
 				if magic_menu.is_open and magic_manager:
@@ -339,9 +411,8 @@ func _input(event):
 			get_viewport().set_input_as_handled()
 			return
 
-		# --- 2. ВВОД ЦИФР И КАСТ НА F (ТОЛЬКО КОГДА МЕНЮ ОТКРЫТО) ---
+		# --- 2. ВВОД ЦИФР И КАСТ НА F (ТОЛЬКО КОГДА МЕНЮ МАГИИ ОТКРЫТО) ---
 		if magic_menu and magic_menu.is_open and magic_manager:
-			# Проверяем, зажат ли ALT или SHIFT
 			var is_mod = Input.is_key_pressed(KEY_ALT) or Input.is_key_pressed(KEY_SHIFT)
 
 			match event.keycode:
@@ -380,7 +451,7 @@ func _input(event):
 		if event is InputEventMouseButton and event.is_pressed():
 			if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
 				system_menu_3d.handle_scroll_input(event.button_index)
-				get_viewport().set_input_as_handled() # Полностью забираем скролл!
+				get_viewport().set_input_as_handled()
 				return
 	
 	# --- ПЕРЕКЛЮЧЕНИЕ ПОЛЕТА НА КНОПКУ Y ---
@@ -390,8 +461,8 @@ func _input(event):
 			if is_flying and is_on_floor():
 				velocity.y = FLY_LAUNCH_IMPULSE
 
-	# Вращение мыши (МЕХАНИКА «ЯБЛОКА НА ТАРЕЛКЕ» РАБОТАЕТ ВЕЗДЕ)
-	if event is InputEventMouseMotion and not is_menu_open and not is_book_open:
+	# Вращение мыши (МЕХАНИКА «ЯБЛОКА НА ТАРЕЛКЕ»)
+	if event is InputEventMouseMotion and not is_book_open:
 		if is_transitioning_to_dialogue:
 			return
 
@@ -428,19 +499,7 @@ func _input(event):
 				elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and magic_hotbar: magic_hotbar.change_active_slot(1)
 				get_viewport().set_input_as_handled()
 				
-	# --- ОБРАБОТКА МЫШИ (Скролл хотбара) ---
-	if event is InputEventMouseButton and event.is_pressed():
-		if event.button_index == MOUSE_BUTTON_WHEEL_DOWN and normal_hotbar:
-			var next_slot = (normal_hotbar.active_item_index + 1) % 6
-			normal_hotbar.set_active_slot(next_slot)
-			get_viewport().set_input_as_handled()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP and normal_hotbar:
-			var next_slot = (normal_hotbar.active_item_index - 1)
-			if next_slot < 0: next_slot = 5
-			normal_hotbar.set_active_slot(next_slot)
-			get_viewport().set_input_as_handled()
-					
-	# --- ПЕРЕКЛЮЧЕНИЕ СЛОТОВ ХОТБАРА ПО ЦИФРАМ (1-6) ТОЛЬКО КОГДА 3D МЕНЮ ЗАКРЫТО ---
+	# --- ПЕРЕКЛЮЧЕНИЕ СЛОТОВ ХОТБАРА ПО ЦИФРАМ (1-6) ---
 	if event is InputEventKey and event.pressed and normal_hotbar and (not magic_menu or not magic_menu.is_open):
 		match event.keycode:
 			KEY_1: normal_hotbar.set_active_slot(0)
@@ -477,20 +536,36 @@ func _input(event):
 							normal_hotbar.set_active_slot(next_slot)
 							get_viewport().set_input_as_handled()
 				
-	# Одиночное нажатие клавиши L для уровня
+	# Одиночное нажатие клавиши L для теста уровня
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_L:
 			level_up()
 
+	# --- АТАКА МЕЧНИКА (Только в режиме MELEE_DESTROYER) ---
+	if current_mode == PlayerMode.MELEE_DESTROYER and not is_menu_open and not is_in_dialogue:
+		if event is InputEventMouseButton and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
+			_perform_sword_attack()
+
+func _perform_sword_attack() -> void:
+	var socket = get_node_or_null("Head/Camera3D/WeaponSocket")
+	if socket and socket.get_child_count() > 0:
+		var current_weapon = socket.get_child(0)
+		if current_weapon and current_weapon.has_method("swing"):
+			_swing_side = !_swing_side
+			current_weapon.swing(_swing_side)
+		
+	if is_targeting_enemy and targeting_decal:
+		_spawn_slash_mark(last_hit_point, targeting_decal.rotation)
+		if current_target_enemy and current_target_enemy.has_method("take_damage"):
+			current_target_enemy.take_damage(50.0)
+	
 func _process(_delta):
 	if is_dead: return
 	
-	# 🟢 ДОБАВЬ ЭТУ СТРОЧКУ: Если 3D-меню открыто — обновляем опыт и статы в живом времени!
 	if system_menu_3d and system_menu_3d.is_open:
 		sync_stats_to_menu()
 	
 	if Input.is_action_just_pressed("toggle_character_menu") and not is_in_dialogue:
-		# Закрываем другие меню, если они были открыты
 		if is_spellbook_open:
 			is_spellbook_open = false
 			if spell_book_menu: spell_book_menu.visible = false
@@ -498,20 +573,18 @@ func _process(_delta):
 			is_book_open = false
 			if book_read_menu: book_read_menu.visible = false
 			
-		# Открываем / Закрываем наше 3D Меню Системы
 		if system_menu_3d:
-			# Центрируем голову на «тарелке»: доворачиваем тело и сбрасываем head_yaw в 0!
 			if abs(head_yaw) > 0.001:
 				rotate_y(head_yaw)
 				head_yaw = 0.0
-				if head:
-					head.rotation.y = 0.0
+				if head: head.rotation.y = 0.0
 			
 			target_lean_z = 0.0
 			var active_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 			if active_cam: active_cam.rotation.z = 0.0
 			
 			system_menu_3d.toggle(cam_1p)
+			is_menu_open = system_menu_3d.is_open # Синхронизация флага!
 			if system_menu_3d.is_open:
 				sync_stats_to_menu()
 		
@@ -524,7 +597,6 @@ func _process(_delta):
 					book_read_menu.visible = is_book_open
 					if is_book_open:
 						book_read_menu.open_book("rookie_chronicles")
-
 
 	if Input.is_action_just_pressed("toggle_spellbook") and not is_book_open and not is_in_dialogue:
 		if is_menu_open:
@@ -587,11 +659,8 @@ func _update_mouse_mode_for_menus():
 func _physics_process(delta):
 	if is_in_dialogue or is_dead:
 		if is_flying: is_flying = false
-		
-		# ЖЕСТКО ОБНУЛЯЕМ СКОРОСТЬ, чтобы игрок не взлетал и не скользил
 		velocity = Vector3.ZERO
 		
-		# Всегда обновляем поворот головы во время диалога
 		if head:
 			head.rotation.y = head_yaw
 
@@ -604,7 +673,7 @@ func _physics_process(delta):
 
 	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 
-	# 🦀 УБИРАЕМ ХОДЬБУ КРАБОМ: При нажатии WASD тело плавно поворачивается в сторону движения!
+	# Убираем ходьбу крабом
 	if input_dir.length() > 0 and abs(head_yaw) > 0.01:
 		var yaw_step = head_yaw * delta * 8.0
 		rotate_y(yaw_step)
@@ -612,7 +681,7 @@ func _physics_process(delta):
 		if head:
 			head.rotation.y = head_yaw
 
-	# 🙈 Сдвиг туловища назад от 1-го лица при взгляде вниз, чтобы моделька не заслоняла обзор
+	# Сдвиг туловища назад при взгляде вниз
 	var visuals_node = get_node_or_null("Visuals")
 	if visuals_node and not is_view_3rd_person and head:
 		var look_down_factor = clamp(head.rotation.x, 0.0, 1.2)
@@ -626,21 +695,16 @@ func _physics_process(delta):
 	# ==========================================
 	if is_flying:
 		var fly_dir = Vector3.ZERO
-		
 		var cam_basis = cam_1p.global_transform.basis if cam_1p else (head.global_transform.basis if head else global_transform.basis)
 		fly_dir += cam_basis.x * input_dir.x
 		fly_dir += cam_basis.z * input_dir.y
 		
-		if Input.is_action_pressed("jump"):
-			fly_dir += Vector3.UP
-
+		if Input.is_action_pressed("jump"): fly_dir += Vector3.UP
 		if Input.is_action_pressed("crouch"):
 			fly_dir += Vector3.DOWN
-			if is_on_floor():
-				is_flying = false # Приземление
+			if is_on_floor(): is_flying = false
 
-		if fly_dir.length_squared() > 0:
-			fly_dir = fly_dir.normalized()
+		if fly_dir.length_squared() > 0: fly_dir = fly_dir.normalized()
 
 		var is_sprinting_fly = Input.is_action_pressed("sprint") and fly_dir.length() > 0
 		var current_fly_speed = FLY_SPRINT_SPEED if is_sprinting_fly else FLY_SPEED
@@ -649,35 +713,30 @@ func _physics_process(delta):
 		velocity = velocity.lerp(target_velocity, delta * FLY_ACCELERATION)
 		move_and_slide()
 
-		# 💥 СМЕРТЬ ОТ ВРЕЗАНИЯ НА ВЫСОКОЙ СКОРОСТИ
 		if get_slide_collision_count() > 0 and Input.is_action_pressed("sprint"):
 			var impact_speed = velocity.length()
-			if impact_speed > 13.0:
-				take_damage((impact_speed - 10.0) * 3.0)
+			if impact_speed > 13.0: take_damage((impact_speed - 10.0) * 3.0)
 
-		# 🛸 НАКЛОН ИГРОКА ПРИ ПОЛЕТЕ
 		var target_player_tilt_x = input_dir.y * deg_to_rad(5.0)
 		var target_player_tilt_z = -input_dir.x * deg_to_rad(5.0)
 
 		rotation.x = lerp_angle(rotation.x, target_player_tilt_x, delta * 4.0)
 		rotation.z = lerp_angle(rotation.z, target_player_tilt_z, delta * 4.0)
 
-		# 🎥 🚀 РАБОЧИЙ FOV ПРЯМО В ПОЛЕТЕ
 		var my_camera = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 		if my_camera:
 			var target_fov = 105.0 if is_sprinting_fly else 80.0
 			my_camera.fov = lerp(my_camera.fov, target_fov, 6.0 * delta)
 
 		update_ui()
-		return # Пропускаем ходьбу
+		return
 
-	# Выравнивание игрока обратно вертикально при приземлении
 	if rotation.x != 0.0 or rotation.z != 0.0:
 		rotation.x = lerp_angle(rotation.x, 0.0, delta * 8.0)
 		rotation.z = lerp_angle(rotation.z, 0.0, delta * 8.0)
 
 	# ==========================================
-	# 🚶 СТАНДАРТНАЯ ФИЗИКА (ХОДЬБА)
+	# 🚶 СТАНДАРТНАЯ ФИЗИКА (ХОДЬБА И ПРЫЖОК)
 	# ==========================================
 	if Input.get_vector("move_left", "move_right", "move_forward", "move_backward").length() == 0:
 		velocity.x = move_toward(velocity.x, 0, speed)
@@ -695,14 +754,11 @@ func _physics_process(delta):
 		collision_shape.shape.height = move_toward(collision_shape.shape.height, target_height, delta * TOGGLE_SPEED)
 	
 	var main_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
-	
 	var camera_target_crouch_y = -0.4 if is_crouching else 0.0
 	var visuals_target_crouch_y = -0.4 if is_crouching else 0.0
 	
-	if main_cam:
-		main_cam.position.y = move_toward(main_cam.position.y, camera_target_crouch_y, delta * TOGGLE_SPEED)
-	if visuals_node:
-		visuals_node.position.y = move_toward(visuals_node.position.y, visuals_target_crouch_y, delta * TOGGLE_SPEED)
+	if main_cam: main_cam.position.y = move_toward(main_cam.position.y, camera_target_crouch_y, delta * TOGGLE_SPEED)
+	if visuals_node: visuals_node.position.y = move_toward(visuals_node.position.y, visuals_target_crouch_y, delta * TOGGLE_SPEED)
 
 	if Input.is_action_pressed("crouch") and is_on_floor() and not is_menu_open:
 		is_crouching = true
@@ -753,14 +809,14 @@ func _physics_process(delta):
 	stamina = clamp(stamina, 0, max_stamina)
 	mana = clamp(mana, 0, max_mana)
 
-	# --- ПРЫЖОК (Запрещаем прыгать, если открыта книга, меню или идет каст магии) ---
+	# --- 🦘 ПРЫЖОК ---
 	if Input.is_action_just_pressed("jump") and is_on_floor() and not is_crouching and not is_spellbook_open and not is_casting_magic and not is_menu_open and not is_book_open:
 		if stamina >= JUMP_STAMINA_COST:
 			var active_jump_force = jump_velocity if not is_exhausted else (jump_velocity / 2.0)
 			velocity.y = active_jump_force
 			stamina -= JUMP_STAMINA_COST
 
-	if direction and not is_menu_open:
+	if direction:
 		velocity.x = direction.x * speed
 		velocity.z = direction.z * speed
 		
@@ -785,11 +841,8 @@ func _physics_process(delta):
 	
 			await get_tree().create_timer(cast_duration).timeout
 
-			if cast_bar:
-				cast_bar.visible = false
-	
-			if magic_manager:
-				magic_manager.cast_spell_by_code(active_code)
+			if cast_bar: cast_bar.visible = false
+			if magic_manager: magic_manager.cast_spell_by_code(active_code)
 	
 			cast_speed_modifier = 1.0
 			is_casting_magic = false
@@ -834,12 +887,10 @@ func _physics_process(delta):
 	
 	if Input.is_action_just_pressed("change_shoulder"):
 		is_view_3rd_person = !is_view_3rd_person
-		if is_view_3rd_person and cam_3p:
-			cam_3p.make_current()
-		elif cam_1p:
-			cam_1p.make_current()
+		if is_view_3rd_person and cam_3p: cam_3p.make_current()
+		elif cam_1p: cam_1p.make_current()
 
-	# --- ЕДИНЫЙ РЕЙКАСТ ПРИЦЕЛА ДЛЯ 3D-ИНТЕРФЕЙСОВ (ПК, ДИАЛОГИ, МЕНЮ, AncientGestures) ---
+	# --- ЕДИНЫЙ РЕЙКАСТ ПРИЦЕЛА ДЛЯ 3D-ИНТЕРФЕЙСОВ ---
 	var active_cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 	if active_cam:
 		var space_state = get_world_3d().direct_space_state
@@ -849,7 +900,6 @@ func _physics_process(delta):
 		query.collision_mask = 4294967295
 		var result = space_state.intersect_ray(query)
 		
-		# Отслеживаем одиночные клики ЛКМ
 		var lmb_now = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 		var lmb_just_pressed = lmb_now and not _prev_lmb_pressed
 		var lmb_just_released = not lmb_now and _prev_lmb_pressed
@@ -859,39 +909,29 @@ func _physics_process(delta):
 			var collider = result.collider
 			var parent_board = collider.get_parent()
 			
-			# 1. Если целимся в Голографический ПК (HoloPC3D)
-			var pc: HoloPC3D = null
-			var node_check: Node = collider
-			while node_check:
-				if node_check is HoloPC3D:
-					pc = node_check as HoloPC3D
-					break
-				node_check = node_check.get_parent()
-					
-			if pc:
+			if collider is HoloPC3D or (parent_board and parent_board is HoloPC3D):
+				var pc = collider if collider is HoloPC3D else parent_board
 				var is_clicking = lmb_just_pressed or Input.is_action_just_pressed("interact")
 				pc.handle_raycast_interaction(result.position, is_clicking)
 			
-			# 2. Если целимся в диалог с НПС
 			elif parent_board is DialogueBoard3D:
 				var is_clicking = lmb_now or Input.is_action_just_pressed("interact")
 				parent_board.handle_crosshair_aim(result.position, is_clicking)
 			
-			# 3. Если целимся в 3D Меню Системы (когда оно открыто)
 			elif system_menu_3d and system_menu_3d.is_open:
 				var click_pressed = Input.is_action_just_pressed("interact") or lmb_just_pressed
 				var click_released = Input.is_action_just_released("interact") or lmb_just_released
 				system_menu_3d.handle_crosshair_aim(collider, result.position, click_pressed, click_released)
 
-			# 🟢 4. Если целимся в школу AncientGestures (в 3D Меню Магии)
 			elif magic_menu and magic_menu.is_open:
 				var is_ancient = collider.name.contains("AncientGestures") or (parent_board and parent_board.name.contains("AncientGestures"))
 				if is_ancient:
 					var click_pressed = lmb_just_pressed or Input.is_action_just_pressed("interact")
 					var click_released = lmb_just_released or Input.is_action_just_released("interact")
 					magic_menu.handle_ancient_gestures_aim(collider, result.position, click_pressed, click_released)
-
+	
 	update_ui()
+	_update_sword_targeting() # 🟢 Вызов прицела мечника каждую физическую итерацию
 	
 func trigger_death():
 	if is_dead: return
@@ -929,28 +969,24 @@ func _on_respawn_button_pressed():
 	update_ui()
 
 func update_ui():
-	# 1. Здоровье
 	if health_bar:
 		health_bar.max_value = max_health
 		health_bar.value = health
 	if health_text:
 		health_text.text = "%d / %d" % [ceil(health), max_health]
 
-	# 2. Мана
 	if mana_bar:
 		mana_bar.max_value = max_mana
 		mana_bar.value = mana
 	if mana_text:
 		mana_text.text = "%d / %d" % [ceil(mana), max_mana]
 
-	# 3. Выносливость
 	if stamina_bar:
 		stamina_bar.max_value = max_stamina
 		stamina_bar.value = stamina
 	if stamina_text:
 		stamina_text.text = "%d / %d" % [ceil(stamina), max_stamina]
 
-	# 4. Еда (Голод)
 	if eat_bar:
 		eat_bar.max_value = max_eat
 		eat_bar.value = eat
@@ -973,7 +1009,7 @@ func apply_knockback(push_vector: Vector3) -> void:
 func lock_camera_to(target_pos: Vector3) -> void:
 	is_in_dialogue = true
 	is_flying = false
-	velocity = Vector3.ZERO # Мгновенно гасим любую скорость при входе в диалог!
+	velocity = Vector3.ZERO
 	is_transitioning_to_dialogue = true
 	dialogue_focus_pos = target_pos
 	
@@ -1013,3 +1049,72 @@ func unlock_camera() -> void:
 	if dialogue_transition_tween:
 		dialogue_transition_tween.kill()
 	_update_mouse_mode_for_menus()
+
+func _spawn_slash_mark(pos: Vector3, rot: Vector3) -> void:
+	var slash = Decal.new()
+	# 🟢 Уменьшаем глубину Z до 0.20м, чтобы оранжевый разрез НЕ проецировался на меч!
+	slash.size = Vector3(1.2, 0.08, 0.20) 
+	slash.cull_mask = 1 # Проецировать ТОЛЬКО на Слой 1 (Врагов и Мир)
+	
+	var grad_tex = GradientTexture2D.new()
+	grad_tex.width = 256
+	grad_tex.height = 32
+	var grad = Gradient.new()
+	grad.colors = [Color(0,0,0,0), Color(1.0, 0.3, 0.0, 1.0), Color(0,0,0,0)] # Огненно-оранжевый!
+	grad_tex.gradient = grad
+	
+	slash.texture_emission = grad_tex
+	slash.emission_energy = 12.0
+	
+	get_tree().root.add_child(slash)
+	slash.global_position = pos
+	slash.rotation = rot
+	
+	# Плавно гасим свечение разреза
+	var tween = create_tween()
+	tween.tween_property(slash, "emission_energy", 0.0, 0.3)\
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	await tween.finished
+	slash.queue_free()
+
+func _update_sword_targeting() -> void:
+	if current_mode != PlayerMode.MELEE_DESTROYER:
+		if targeting_decal: targeting_decal.visible = false
+		is_targeting_enemy = false
+		current_target_enemy = null
+		return
+
+	var cam = $Head/Camera3D
+	if not cam: return
+
+	var space_state = get_world_3d().direct_space_state
+	var ray_origin = cam.global_position
+	var ray_end = ray_origin - cam.global_transform.basis.z * attack_range
+	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
+	query.collision_mask = 4294967295
+	var result = space_state.intersect_ray(query)
+
+	if result and result.collider:
+		var collider = result.collider
+		
+		# 🟢 ПРОВЕРКА: Попал ли луч во ВРАГА из группы "enemy"?
+		var is_enemy = collider.is_in_group("enemy") or (collider.get_parent() and collider.get_parent().is_in_group("enemy"))
+		
+		if is_enemy:
+			last_hit_point = result.position
+			is_targeting_enemy = true
+			current_target_enemy = collider as Node3D
+
+			if targeting_decal:
+				targeting_decal.visible = true
+				targeting_decal.global_position = last_hit_point
+				
+				var norm = result.normal
+				var up = Vector3.UP if abs(norm.y) < 0.99 else Vector3.FORWARD
+				targeting_decal.look_at(last_hit_point - norm, up)
+			return
+
+	# Если это стена, пол или мирный объект — ТУШИМ ПРИЦЕЛ:
+	is_targeting_enemy = false
+	current_target_enemy = null
+	if targeting_decal: targeting_decal.visible = false

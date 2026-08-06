@@ -103,6 +103,7 @@ transform = Transform3D(-0.89048797, 0, -0.45500672, 0, 1, 0, 0.45500672, 0, -0.
 
 [node name="player" parent="." unique_id=1798750067 instance=ExtResource("3_oq34a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3744454, 0)
+current_mode = 1
 
 [node name="DialogueUI" parent="." unique_id=1853956071 instance=ExtResource("4_hw07l")]
 

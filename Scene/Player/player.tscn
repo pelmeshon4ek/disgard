@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsry2glv2vc3w" path="res://Codes/PlayerCodes/player.gd" id="1_4flbx"]
 [ext_resource type="PackedScene" uid="uid://dwje5frin3tfk" path="res://Scene/Player/player_visuals.tscn" id="2_2hs0m"]
+[ext_resource type="PackedScene" uid="uid://bnjb5bui6sq7j" path="res://Scene/Weapons/sword_pivot.tscn" id="2_fst78"]
 [ext_resource type="Script" uid="uid://bdoy0f5dt6q5j" path="res://Codes/magicCods/magic_manager.gd" id="2_onrkg"]
 [ext_resource type="Shader" uid="uid://cufnob4st0pr0" path="res://Shader/blur.gdshader" id="3_1jxqw"]
 [ext_resource type="Script" uid="uid://cp0g7ea1u2gdf" path="res://Codes/magicCods/magic_hotbar.gd" id="3_i3pqv"]
@@ -130,13 +131,21 @@ rings = 16
 
 [node name="player" type="CharacterBody3D" unique_id=1798750067 groups=["player"]]
 script = ExtResource("1_4flbx")
+current_mode = 0
+attack_range = 5.0
 
 [node name="Head" type="Node3D" parent="." unique_id=231309531]
 unique_name_in_owner = true
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4185972, -0.08937581)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.419, -0.41)
 
 [node name="Camera3D" type="Camera3D" parent="Head" unique_id=175750393]
 fov = 80.0
+
+[node name="WeaponSocket" type="Node3D" parent="Head/Camera3D" unique_id=1220166416]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42568886, -0.55680656, -0.93165904)
+visible = false
+
+[node name="SwordPivot" parent="Head/Camera3D/WeaponSocket" unique_id=1805000655 instance=ExtResource("2_fst78")]
 
 [node name="Camera3D_3P" type="Camera3D" parent="Head" unique_id=2074225731]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8618625, 0.39558506, 1.6384387)

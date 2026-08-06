@@ -319,7 +319,7 @@ func set_emotion(emotion: Emotion) -> void:
 
 	match emotion:
 		Emotion.DEFAULT:
-			face.texture = face_default
+			face.texture = face_happy
 		Emotion.TALKING:
 			face.texture = face_talk if face_talk else face_default
 		Emotion.SURPRISE:

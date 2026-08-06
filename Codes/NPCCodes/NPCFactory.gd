@@ -117,6 +117,11 @@ func apply_data_to_npcs() -> void:
 			if not emotion_paths.is_empty():
 				_assign_random_emotions_to_npc(npc, emotion_paths)
 
+ 			# 3. Рандомный размер (Рост и Толщина)
+			#var random_height = randf_range(0.7, 1.3) # Рост: от карлика до гиганта
+			#var random_fatness = randf_range(0.8, 1.2) # Толщина
+			#npc.scale = Vector3(random_fatness, random_height, random_fatness)
+
 	print("[NPCFactory] Кнопка 2: Настройка имен, уровней и лиц завершена!")
 
 func clear_all_factions() -> void:
