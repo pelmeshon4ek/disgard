@@ -3,10 +3,10 @@
 [ext_resource type="Script" uid="uid://cxrc5hdrli0bg" path="res://Codes/Weapons/SwordPivot.gd" id="1_2fb13"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
-size = Vector3(0.05, 1, 0.4)
+size = Vector3(0.05, 1, 0.2)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ov4ip"]
-size = Vector3(0.15, 0.1, 0.5)
+size = Vector3(0.1, 0.1, 0.3)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_sa2ql"]
 top_radius = 0.02
@@ -15,6 +15,7 @@ height = 0.5
 
 [node name="SwordPivot" type="Node3D" unique_id=1805000655]
 script = ExtResource("1_2fb13")
+damage = 10.0
 
 [node name="SwordMesh" type="MeshInstance3D" parent="." unique_id=1602142268]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0007674098, 0.51757, 0.00047302246)

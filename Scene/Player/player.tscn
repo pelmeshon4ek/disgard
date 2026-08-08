@@ -142,7 +142,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.419, -0.41)
 fov = 80.0
 
 [node name="WeaponSocket" type="Node3D" parent="Head/Camera3D" unique_id=1220166416]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.42568886, -0.55680656, -0.93165904)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.109270155, -0.557, -0.932)
 visible = false
 
 [node name="SwordPivot" parent="Head/Camera3D/WeaponSocket" unique_id=1805000655 instance=ExtResource("2_fst78")]
@@ -855,7 +855,6 @@ grow_horizontal = 0
 script = ExtResource("8_dw050")
 
 [node name="StatsContainer1" type="PanelContainer" parent="HUD/UI_Root" unique_id=676859636]
-visible = false
 custom_minimum_size = Vector2(700, 60)
 layout_mode = 1
 anchors_preset = 2
@@ -915,7 +914,6 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="StatsContainer2" type="PanelContainer" parent="HUD/UI_Root" unique_id=1234184265]
-visible = false
 custom_minimum_size = Vector2(700, 60)
 layout_mode = 1
 anchors_preset = 3

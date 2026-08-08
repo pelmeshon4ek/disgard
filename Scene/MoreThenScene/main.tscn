@@ -32,18 +32,6 @@ volumetric_fog_enabled = true
 volumetric_fog_density = 0.0001
 volumetric_fog_length = 1000.0
 
-[sub_resource type="NavigationMesh" id="NavigationMesh_sa2ql"]
-vertices = PackedVector3Array(6.4875603, 1.87866, 4.2919254, 6.9875603, 1.87866, 5.5419254, 14.98756, 1.87866, 5.5419254, 14.98756, 1.87866, -26.208075, -15.01244, 1.87866, 5.5419254, 4.4875603, 1.87866, 5.5419254, 4.9875603, 1.87866, 4.2919254, -15.01244, 1.87866, -26.208075, 5.2375603, 13.37866, 4.7919254, 5.7375603, 13.37866, 6.0419254, 5.7375603, 13.37866, 4.7919254, -15.01244, 1.87866, 21.041925, -9.01244, 1.87866, 21.041925, -8.76244, 1.87866, 20.541925, -7.0124397, 1.87866, 20.541925, -6.7624397, 1.87866, 21.041925, 4.4875603, 1.87866, 6.0419254, -6.7624397, 1.87866, 22.541925, -7.7624397, 1.87866, 22.791925, -7.7624397, 1.87866, 26.041925, 6.2375603, 1.87866, 6.7919254, 5.2375603, 1.87866, 6.7919254, 14.98756, 1.87866, 26.041925, 4.9875603, 12.12866, 7.5419254, 4.9875603, 11.62866, 8.291925, 5.7375603, 11.62866, 7.7919254, -9.01244, 1.87866, 22.541925, -15.01244, 1.87866, 26.041925)
-polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Array(5, 4, 6), PackedInt32Array(6, 4, 7), PackedInt32Array(6, 7, 3), PackedInt32Array(3, 0, 6), PackedInt32Array(10, 9, 8), PackedInt32Array(12, 11, 13), PackedInt32Array(13, 11, 4), PackedInt32Array(16, 15, 14), PackedInt32Array(13, 4, 14), PackedInt32Array(14, 4, 16), PackedInt32Array(16, 4, 5), PackedInt32Array(19, 18, 17), PackedInt32Array(20, 1, 2), PackedInt32Array(21, 15, 16), PackedInt32Array(21, 20, 15), PackedInt32Array(15, 20, 17), PackedInt32Array(17, 20, 19), PackedInt32Array(19, 20, 2), PackedInt32Array(19, 2, 22), PackedInt32Array(25, 24, 23), PackedInt32Array(26, 18, 19), PackedInt32Array(11, 12, 26), PackedInt32Array(19, 27, 26), PackedInt32Array(26, 27, 11)]
-agent_height = 1.8
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ov4ip"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vsy63"]
-albedo_color = Color(0.0885599, 0.0885599, 0.0885599, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_qtsop"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_vsy63"]
@@ -64,6 +52,13 @@ emotions_folder = "res://Emocii"
 names_file = "res://NameNpc/NameNPC.txt"
 metadata/_custom_type_script = "uid://dycitvba34qqy"
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_ov4ip"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vsy63"]
+albedo_color = Color(0.0885599, 0.0885599, 0.0885599, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+
 [node name="Main" type="Node3D" unique_id=686106711]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=397735479]
@@ -74,33 +69,6 @@ transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545
 light_volumetric_fog_energy = 2.0
 shadow_enabled = true
 
-[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=513907347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1038785, 0)
-navigation_mesh = SubResource("NavigationMesh_sa2ql")
-
-[node name="world" type="Node" parent="NavigationRegion3D" unique_id=451789697]
-
-[node name="Floor" type="StaticBody3D" parent="NavigationRegion3D/world" unique_id=90410605]
-transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0)
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="NavigationRegion3D/world/Floor" unique_id=644088267]
-transform = Transform3D(15.512414, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, -1.2879769e-05, 0.021231111, 0.010045962)
-shape = SubResource("BoxShape3D_ov4ip")
-debug_color = Color(0.5606308, 0.42334193, 0.93739283, 0.41960785)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="NavigationRegion3D/world/Floor" unique_id=1768467922]
-transform = Transform3D(15.512416, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, 5.960981e-05, -0.00013416633, -0.03602691)
-material_override = SubResource("StandardMaterial3D_vsy63")
-mesh = SubResource("BoxMesh_sa2ql")
-
-[node name="Tavern" parent="NavigationRegion3D/world" unique_id=954781676 instance=ExtResource("1_f06uu")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9288955, 1.7156639, 21.659962)
-
-[node name="Tree" type="StaticBody3D" parent="NavigationRegion3D/world" unique_id=1953340523]
-transform = Transform3D(-0.89048797, 0, -0.45500672, 0, 1, 0, 0.45500672, 0, -0.89048797, 5.498745, 0.48482776, 5.729934)
-
-[node name="Tree" parent="NavigationRegion3D/world/Tree" unique_id=257062494 instance=ExtResource("2_opn1c")]
-
 [node name="player" parent="." unique_id=1798750067 instance=ExtResource("3_oq34a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3744454, 0)
 current_mode = 1
@@ -108,7 +76,7 @@ current_mode = 1
 [node name="DialogueUI" parent="." unique_id=1853956071 instance=ExtResource("4_hw07l")]
 
 [node name="Slime" parent="." unique_id=508226809 instance=ExtResource("5_7i5e3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.0894017, -14.83054)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2767315, -14.83054)
 
 [node name="NPC" type="Node" parent="." unique_id=17478872]
 
@@ -217,3 +185,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.6358916, 0, -1.1885449)
 
 [node name="@CharacterBody3D@39967" parent="NPCFactory/Base" unique_id=1782345496 instance=ExtResource("6_raf6a")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.91127133, 0, -2.8046048)
+
+[node name="world" type="Node" parent="." unique_id=451789697]
+
+[node name="Floor" type="StaticBody3D" parent="world" unique_id=90410605]
+transform = Transform3D(2, 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="world/Floor" unique_id=644088267]
+transform = Transform3D(15.512414, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, -1.2879769e-05, 0.021231111, 0.010045962)
+shape = SubResource("BoxShape3D_ov4ip")
+debug_color = Color(0.5606308, 0.42334193, 0.93739283, 0.41960785)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="world/Floor" unique_id=1768467922]
+transform = Transform3D(15.512416, 0, 0, 0, 1.0127649, 0, 0, 0, 17.73333, 5.960981e-05, -0.00013416633, -0.03602691)
+material_override = SubResource("StandardMaterial3D_vsy63")
+mesh = SubResource("BoxMesh_sa2ql")
+
+[node name="Tavern" parent="world" unique_id=954781676 instance=ExtResource("1_f06uu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.9288955, 1.7156639, 21.659962)
+
+[node name="Tree" type="StaticBody3D" parent="world" unique_id=1953340523]
+transform = Transform3D(-0.89048797, 0, -0.45500672, 0, 1, 0, 0.45500672, 0, -0.89048797, 5.498745, 0.48482776, 5.729934)
+
+[node name="Tree" parent="world/Tree" unique_id=257062494 instance=ExtResource("2_opn1c")]

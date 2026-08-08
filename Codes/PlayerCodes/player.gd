@@ -178,12 +178,29 @@ const CAMERA_RETURN_SPEED = 9.0
 const MAX_EXTRA_Y = 0.35
 const MAX_EXTRA_X = 0.25
 
-# --- ПРИЦЕЛ МЕЧНИКА ---
+# ⚔️ ПЕРЕМЕННЫЕ ВЕКТОРНОГО ФЕХТОВАНИЯ
+var _flick_vector: Vector2 = Vector2.ZERO
+const FLICK_THRESHOLD: float = 35.0 # Порог длины рывка мыши
+var _is_guarding_active: bool = false
+var _last_mouse_delta: Vector2 = Vector2.ZERO
+
 @export var attack_range: float = 4.0 # Дистанция атаки меча в метрах (поставь 4.0, 5.0 или сколько хочешь!)
 var targeting_decal: Decal # Проектор линии из SAO!
 var last_hit_point: Vector3 = Vector3.ZERO
 var is_targeting_enemy: bool = false
 var current_target_enemy: Node3D = null
+
+# ===================================================
+# 🎥 ИМПУЛЬС ИНЕРЦИИ КАМЕРЫ ОТ УДАРА МЕЧА
+# ===================================================
+var cam_impulse_rot: Vector3 = Vector3.ZERO
+
+func apply_strike_camera_impulse(rot_offset: Vector3, duration: float) -> void:
+	var tw = create_tween()
+	# Быстрый наклон головы за мечом
+	tw.tween_property(self, "cam_impulse_rot", rot_offset, duration * 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Плавное возвращение
+	tw.tween_property(self, "cam_impulse_rot", Vector3.ZERO, duration * 0.65).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 func _ready():
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -217,10 +234,10 @@ func _setup_targeting_line() -> void:
 	targeting_decal = Decal.new()
 	
 	# 🟢 Делаем глубину проекции тонкой (0.15m)! Теперь она не достает до меча!
-	targeting_decal.size = Vector3(0.8, 0.04, 0.15) 
+	targeting_decal.size = Vector3(0.8, 0.04, 0.15)
 	
 	# 🟢 Игнорируем оружие и игрока (Проецируем ТОЛЬКО на Слой 1):
-	targeting_decal.cull_mask = 1 
+	targeting_decal.cull_mask = 1
 	
 	var grad_tex = GradientTexture2D.new()
 	grad_tex.width = 256
@@ -461,14 +478,50 @@ func _input(event):
 			if is_flying and is_on_floor():
 				velocity.y = FLY_LAUNCH_IMPULSE
 
+	# ===================================================
+	# ⚔️ УПРАВЛЕНИЕ МЕЧОМ (WASD-Выбор атаки + SAO)
+	# ===================================================
+	if current_mode == PlayerMode.MELEE_DESTROYER and not is_menu_open and not is_in_dialogue:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			var socket = get_node_or_null("Head/Camera3D/WeaponSocket")
+			var current_weapon = socket.get_child(0) if (socket and socket.get_child_count() > 0) else null
+			
+			if current_weapon and current_weapon is Weapon:
+				if event.pressed:
+					current_weapon.start_charging()
+				else:
+					# Считываем нажатые клавиши движения для выбора типа удара!
+					var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+					var attack_type = "auto"
+					
+					if input_dir.y < -0.3:
+						attack_type = "thrust"      # W + ЛКМ -> Укол
+					elif input_dir.y > 0.3:
+						attack_type = "vertical"    # S + ЛКМ -> Вертикальный
+					elif abs(input_dir.x) > 0.3:
+						attack_type = "horizontal"  # A/D + ЛКМ -> Горизонтальный
+					else:
+						attack_type = "diagonal"    # Без клавиш -> Диагональ Цусимы
+					
+					var dist = cam_1p.global_position.distance_to(last_hit_point) if is_targeting_enemy else 0.0
+					current_weapon.release_attack(last_hit_point, is_targeting_enemy, dist, attack_type)
+					
+					if is_targeting_enemy:
+						var slash_rot = Vector3(deg_to_rad(90), 0, randf_range(-0.3, 0.3))
+						_spawn_slash_mark(last_hit_point, slash_rot)
+
 	# Вращение мыши (МЕХАНИКА «ЯБЛОКА НА ТАРЕЛКЕ»)
 	if event is InputEventMouseMotion and not is_book_open:
 		if is_transitioning_to_dialogue:
 			return
 
+		_last_mouse_delta = event.relative
+
+		# 1. Прямой поворот без всяких замедлений при атаке!
 		var mouse_move_x = -event.relative.x * MOUSE_SENSITIVITY
 		var mouse_move_y = -event.relative.y * MOUSE_SENSITIVITY
 			
+		# 2. Легкий динамический наклон камеры при поворотах (roll)
 		target_lean_z = clamp(event.relative.x * 0.005, -LEAN_MAX_ANGLE, LEAN_MAX_ANGLE)
 			
 		if head:
@@ -491,13 +544,6 @@ func _input(event):
 				
 			head.rotation.y = head_yaw
 			head.rotation.z = 0.0
-	
-	if not is_spellbook_open and not is_menu_open and not is_in_dialogue:
-		if Input.is_key_pressed(KEY_ALT):
-			if event is InputEventMouseButton and event.is_pressed():
-				if event.button_index == MOUSE_BUTTON_WHEEL_UP and magic_hotbar: magic_hotbar.change_active_slot(-1)
-				elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and magic_hotbar: magic_hotbar.change_active_slot(1)
-				get_viewport().set_input_as_handled()
 				
 	# --- ПЕРЕКЛЮЧЕНИЕ СЛОТОВ ХОТБАРА ПО ЦИФРАМ (1-6) ---
 	if event is InputEventKey and event.pressed and normal_hotbar and (not magic_menu or not magic_menu.is_open):
@@ -540,24 +586,6 @@ func _input(event):
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_L:
 			level_up()
-
-	# --- АТАКА МЕЧНИКА (Только в режиме MELEE_DESTROYER) ---
-	if current_mode == PlayerMode.MELEE_DESTROYER and not is_menu_open and not is_in_dialogue:
-		if event is InputEventMouseButton and event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
-			_perform_sword_attack()
-
-func _perform_sword_attack() -> void:
-	var socket = get_node_or_null("Head/Camera3D/WeaponSocket")
-	if socket and socket.get_child_count() > 0:
-		var current_weapon = socket.get_child(0)
-		if current_weapon and current_weapon.has_method("swing"):
-			_swing_side = !_swing_side
-			current_weapon.swing(_swing_side)
-		
-	if is_targeting_enemy and targeting_decal:
-		_spawn_slash_mark(last_hit_point, targeting_decal.rotation)
-		if current_target_enemy and current_target_enemy.has_method("take_damage"):
-			current_target_enemy.take_damage(50.0)
 	
 func _process(_delta):
 	if is_dead: return
@@ -670,8 +698,11 @@ func _physics_process(delta):
 		move_and_slide()
 		update_ui()
 		return
-
+		
+# ⚔️ Обновляем меч (заряд атаки или блок)
+	
 	var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+
 
 	# Убираем ходьбу крабом
 	if input_dir.length() > 0 and abs(head_yaw) > 0.01:
@@ -862,8 +893,14 @@ func _physics_process(delta):
 			main_cam.position.z = lerp(main_cam.position.z, 0.0, delta * 10.0)
 			
 	if main_cam and not is_flying:
-		main_cam.rotation.z = lerp(main_cam.rotation.z, target_lean_z, delta * LEAN_SPEED)
+		# Базовый наклон камеры от ходьбы/мышки + НАКЛОН ОТ ИНЕРЦИИ МЕЧА
+		var total_lean_z = target_lean_z + deg_to_rad(cam_impulse_rot.z)
+		main_cam.rotation.z = lerp(main_cam.rotation.z, total_lean_z, delta * LEAN_SPEED)
 		target_lean_z = lerp(target_lean_z, 0.0, delta * LEAN_SPEED)
+		
+		# Кивок головой Вниз/Вверх (X) и Влево/Вправо (Y) от замаха тяжелого меча
+		main_cam.rotation_degrees.x = lerp(main_cam.rotation_degrees.x, cam_impulse_rot.x, delta * 15.0)
+		main_cam.rotation_degrees.y = lerp(main_cam.rotation_degrees.y, cam_impulse_rot.y, delta * 15.0)
 
 	var motion_blur_rect = get_node_or_null("Head/ColorRect")
 	if motion_blur_rect and motion_blur_rect.material:
@@ -1053,7 +1090,7 @@ func unlock_camera() -> void:
 func _spawn_slash_mark(pos: Vector3, rot: Vector3) -> void:
 	var slash = Decal.new()
 	# 🟢 Уменьшаем глубину Z до 0.20м, чтобы оранжевый разрез НЕ проецировался на меч!
-	slash.size = Vector3(1.2, 0.08, 0.20) 
+	slash.size = Vector3(1.2, 0.08, 0.20)
 	slash.cull_mask = 1 # Проецировать ТОЛЬКО на Слой 1 (Врагов и Мир)
 	
 	var grad_tex = GradientTexture2D.new()
@@ -1077,6 +1114,9 @@ func _spawn_slash_mark(pos: Vector3, rot: Vector3) -> void:
 	await tween.finished
 	slash.queue_free()
 
+# ===================================================
+# 🔄 УМНЫЙ ПРИЦЕЛ SAO: Меняет форму от типа атаки/дистанции!
+# ===================================================
 func _update_sword_targeting() -> void:
 	if current_mode != PlayerMode.MELEE_DESTROYER:
 		if targeting_decal: targeting_decal.visible = false
@@ -1084,37 +1124,61 @@ func _update_sword_targeting() -> void:
 		current_target_enemy = null
 		return
 
-	var cam = $Head/Camera3D
+	var cam = cam_1p if cam_1p else get_node_or_null("Head/Camera3D")
 	if not cam: return
+
+	# Берем дальность из меча или дефолтную 4.0м
+	var socket = get_node_or_null("Head/Camera3D/WeaponSocket")
+	var current_weapon = socket.get_child(0) if (socket and socket.get_child_count() > 0) else null
+	var current_attack_range = current_weapon.attack_range if (current_weapon and "attack_range" in current_weapon) else attack_range
 
 	var space_state = get_world_3d().direct_space_state
 	var ray_origin = cam.global_position
-	var ray_end = ray_origin - cam.global_transform.basis.z * attack_range
+	var ray_end = ray_origin - cam.global_transform.basis.z * current_attack_range
 	var query = PhysicsRayQueryParameters3D.create(ray_origin, ray_end)
 	query.collision_mask = 4294967295
 	var result = space_state.intersect_ray(query)
 
 	if result and result.collider:
 		var collider = result.collider
-		
-		# 🟢 ПРОВЕРКА: Попал ли луч во ВРАГА из группы "enemy"?
 		var is_enemy = collider.is_in_group("enemy") or (collider.get_parent() and collider.get_parent().is_in_group("enemy"))
-		
+
 		if is_enemy:
 			last_hit_point = result.position
 			is_targeting_enemy = true
 			current_target_enemy = collider as Node3D
 
+			var distance = ray_origin.distance_to(last_hit_point)
+
 			if targeting_decal:
 				targeting_decal.visible = true
 				targeting_decal.global_position = last_hit_point
-				
+
+				# Базовая ориентация прицела относительно поверхности врага
 				var norm = result.normal
 				var up = Vector3.UP if abs(norm.y) < 0.99 else Vector3.FORWARD
 				targeting_decal.look_at(last_hit_point - norm, up)
+
+				# 🎨 ДИНАМИЧЕСКАЯ ТРАНСФОРМАЦИЯ ПРИЦЕЛА SAO:
+				if distance > 2.5:
+					# 1. ДАЛЬНЯЯ ЗОНА (Укол) -> Точка / Круглый прицел
+					targeting_decal.size = Vector3(0.25, 0.04, 0.25)
+				elif distance < 1.3:
+					# 2. БЛИЖНЯЯ ЗОНА (Вертикаль) -> Вертикальная линия
+					targeting_decal.size = Vector3(0.12, 0.04, 0.8)
+				else:
+					# 3. СРЕДНЯЯ ЗОНА (Диагональ) -> Полоса под углом 45 градусов
+					targeting_decal.size = Vector3(0.85, 0.04, 0.15)
+					targeting_decal.rotate_object_local(Vector3.FORWARD, deg_to_rad(45))
+
+				# Голубое неоновое свечение SAO (Здесь исправлено!)
+				var grad_tex = targeting_decal.texture_emission as GradientTexture2D
+				if grad_tex and grad_tex.gradient:
+					grad_tex.gradient.colors = [Color(0,0,0,0), Color(0.0, 0.9, 1.0, 1.0), Color(0,0,0,0)]
+					targeting_decal.emission_energy = 8.0
+
 			return
 
-	# Если это стена, пол или мирный объект — ТУШИМ ПРИЦЕЛ:
 	is_targeting_enemy = false
 	current_target_enemy = null
 	if targeting_decal: targeting_decal.visible = false
