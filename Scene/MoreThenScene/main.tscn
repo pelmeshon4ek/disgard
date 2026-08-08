@@ -76,7 +76,7 @@ current_mode = 1
 [node name="DialogueUI" parent="." unique_id=1853956071 instance=ExtResource("4_hw07l")]
 
 [node name="Slime" parent="." unique_id=508226809 instance=ExtResource("5_7i5e3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2767315, -14.83054)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2805843, -14.83054)
 
 [node name="NPC" type="Node" parent="." unique_id=17478872]
 

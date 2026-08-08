@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://3qo0tfpu4uyh"]
+
+[ext_resource type="Script" uid="uid://b5qdt5h7tv31g" path="res://Codes/Weapons/Arrow.gd" id="1_x71ov"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_sa2ql"]
+radius = 0.02
+height = 0.4
+
+[sub_resource type="PrismMesh" id="PrismMesh_sa2ql"]
+size = Vector3(0.06, 0.06, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sa2ql"]
+size = Vector3(0.004, 0.08, 0.08)
+
+[node name="Arrow3D" type="Node3D" unique_id=1737988891]
+script = ExtResource("1_x71ov")
+
+[node name="ShaftMesh" type="MeshInstance3D" parent="." unique_id=723718657]
+transform = Transform3D(1.9106855e-15, 4.371139e-08, 1, 1, -4.371139e-08, 0, 4.371139e-08, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("CapsuleMesh_sa2ql")
+
+[node name="TipMesh" type="MeshInstance3D" parent="." unique_id=392803294]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -9.008665e-09, -0.20609422)
+mesh = SubResource("PrismMesh_sa2ql")
+
+[node name="FeatherMesh" type="MeshInstance3D" parent="." unique_id=1392644839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.14363743)
+mesh = SubResource("BoxMesh_sa2ql")

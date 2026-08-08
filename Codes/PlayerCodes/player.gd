@@ -4,12 +4,13 @@ extends CharacterBody3D
 # 🎭 РЕЖИМЫ ИГРОКА (Меняются в Инспекторе или кодом)
 # ===================================================
 enum PlayerMode {
-	PEACEFUL,        # Мирный (город, квартира, без оружия и магии)
-	MELEE_DESTROYER, # Разрушитель / Мечник (Меч + Прицельная линия)
-	CONSOLE_MAGE     # Консольный Маг (Ввод цифр 1-8, магия)
+	PEACEFUL,        # Мирный
+	MELEE_DESTROYER, # Мечник
+	CONSOLE_MAGE,    # Маг
+	ASTRAL_HUNTER    # 🏹 Лучник (Добавили!)
 }
 
-@export var current_mode: PlayerMode = PlayerMode.CONSOLE_MAGE:
+@export var current_mode: PlayerMode = PlayerMode.PEACEFUL:
 	set(val):
 		current_mode = val
 		if is_inside_tree():
@@ -24,9 +25,7 @@ enum PlayerMode {
 @onready var system_menu_3d: SystemMenu3D = $SystemMenu3D
 
 # --- Ссылка на Все, что связано с мечом ---
-@onready var sword_pivot: Node3D = $Head/Camera3D/WeaponSocket/SwordPivot
-var _swing_side: bool = false # Флаг чередования удара (слева-направо / справа-налево)
-var _is_attacking: bool = false # Защита от спама кнопкой во время удара
+@onready var weapon_socket: WeaponSocket = $Head/Camera3D/WeaponSocket as WeaponSocket
 
 # --- Ссылка на Менеджер Магии ---
 @onready var magic_manager: Node = $MagicManager
@@ -179,9 +178,7 @@ const MAX_EXTRA_Y = 0.35
 const MAX_EXTRA_X = 0.25
 
 # ⚔️ ПЕРЕМЕННЫЕ ВЕКТОРНОГО ФЕХТОВАНИЯ
-var _flick_vector: Vector2 = Vector2.ZERO
 const FLICK_THRESHOLD: float = 35.0 # Порог длины рывка мыши
-var _is_guarding_active: bool = false
 var _last_mouse_delta: Vector2 = Vector2.ZERO
 
 @export var attack_range: float = 4.0 # Дистанция атаки меча в метрах (поставь 4.0, 5.0 или сколько хочешь!)
@@ -252,26 +249,25 @@ func _setup_targeting_line() -> void:
 	get_tree().root.add_child.call_deferred(targeting_decal)
 
 func _update_mode_visuals() -> void:
-	var weapon_socket = get_node_or_null("Head/Camera3D/WeaponSocket")
-	
+	if weapon_socket:
+		weapon_socket.set_player_mode(current_mode)
+
 	match current_mode:
 		PlayerMode.PEACEFUL:
-			# === F3: РЕАЛЬНЫЙ МИР / ПУСТОТА (Без HUD, Без Магии, Без Меча) ===
 			if normal_hotbar: normal_hotbar.visible = false
 			if magic_hotbar: magic_hotbar.visible = false
-			if weapon_socket: weapon_socket.visible = false
 
 		PlayerMode.MELEE_DESTROYER:
-			# === F2: МЕЧНИК (Обычный хотбар + Меч) ===
 			if normal_hotbar: normal_hotbar.visible = true
 			if magic_hotbar: magic_hotbar.visible = false
-			if weapon_socket: weapon_socket.visible = true
 
 		PlayerMode.CONSOLE_MAGE:
-			# === F1: КОНСОЛЬНЫЙ МАГ (Обычный хотбар + Магический хотбар) ===
 			if normal_hotbar: normal_hotbar.visible = true
 			if magic_hotbar: magic_hotbar.visible = true
-			if weapon_socket: weapon_socket.visible = false
+
+		PlayerMode.ASTRAL_HUNTER:
+			if normal_hotbar: normal_hotbar.visible = true
+			if magic_hotbar: magic_hotbar.visible = false
 
 	print("🔄 Режим игрока обновлен на: ", current_mode)
 
@@ -409,14 +405,16 @@ func _play_level_up_vfx():
 func _input(event):
 	if is_dead: return
 
-	# --- ТЕСТОВЫЕ КЛАВИШИ ПЕРЕКЛЮЧЕНИЯ РЕЖИМОВ (F1, F2, F3) ---
+	# --- КЛАВИШИ ПЕРЕКЛЮЧЕНИЯ РЕЖИМОВ (F1 = Магия, F2 = Меч, F3 = Лук, F4 = Мирный) ---
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_F1:
-			current_mode = PlayerMode.CONSOLE_MAGE
+			current_mode = PlayerMode.CONSOLE_MAGE      # Режим 2: Магия
 		elif event.keycode == KEY_F2:
-			current_mode = PlayerMode.MELEE_DESTROYER
+			current_mode = PlayerMode.MELEE_DESTROYER  # Режим 1: Меч
 		elif event.keycode == KEY_F3:
-			current_mode = PlayerMode.PEACEFUL
+			current_mode = PlayerMode.ASTRAL_HUNTER    # Режим 3: Лук
+		elif event.keycode == KEY_F4:
+			current_mode = PlayerMode.PEACEFUL         # Режим 0: Мирный
 
 	# --- 1. КЛАВИША Q (Только если мы в режиме МАГА) ---
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -479,36 +477,37 @@ func _input(event):
 				velocity.y = FLY_LAUNCH_IMPULSE
 
 	# ===================================================
-	# ⚔️ УПРАВЛЕНИЕ МЕЧОМ (WASD-Выбор атаки + SAO)
+	# ⚔️/🏹 ЕДИНАЯ АТАКА ЛЮБЫМ ОРУЖИЕМ В РУКАХ
 	# ===================================================
-	if current_mode == PlayerMode.MELEE_DESTROYER and not is_menu_open and not is_in_dialogue:
+	if not is_menu_open and not is_in_dialogue and weapon_socket and weapon_socket.is_has_weapon():
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			var socket = get_node_or_null("Head/Camera3D/WeaponSocket")
-			var current_weapon = socket.get_child(0) if (socket and socket.get_child_count() > 0) else null
-			
-			if current_weapon and current_weapon is Weapon:
-				if event.pressed:
-					current_weapon.start_charging()
+			if event.pressed:
+				weapon_socket.start_charging()
+			else:
+				# Вычисляем направление нажатых клавиш (W, A, S, D)
+				var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
+				var attack_type = "auto"
+				
+				if input_dir.y < -0.3 and input_dir.x < -0.3:
+					attack_type = "diagonal_left"
+				elif input_dir.y < -0.3 and input_dir.x > 0.3:
+					attack_type = "diagonal_right"
+				elif input_dir.y < -0.3:
+					attack_type = "thrust"
+				elif input_dir.y > 0.3:
+					attack_type = "vertical"
+				elif abs(input_dir.x) > 0.3:
+					attack_type = "horizontal"
 				else:
-					# Считываем нажатые клавиши движения для выбора типа удара!
-					var input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
-					var attack_type = "auto"
-					
-					if input_dir.y < -0.3:
-						attack_type = "thrust"      # W + ЛКМ -> Укол
-					elif input_dir.y > 0.3:
-						attack_type = "vertical"    # S + ЛКМ -> Вертикальный
-					elif abs(input_dir.x) > 0.3:
-						attack_type = "horizontal"  # A/D + ЛКМ -> Горизонтальный
-					else:
-						attack_type = "diagonal"    # Без клавиш -> Диагональ Цусимы
-					
-					var dist = cam_1p.global_position.distance_to(last_hit_point) if is_targeting_enemy else 0.0
-					current_weapon.release_attack(last_hit_point, is_targeting_enemy, dist, attack_type)
-					
-					if is_targeting_enemy:
-						var slash_rot = Vector3(deg_to_rad(90), 0, randf_range(-0.3, 0.3))
-						_spawn_slash_mark(last_hit_point, slash_rot)
+					var all_attacks = ["thrust", "vertical", "horizontal", "diagonal_left", "diagonal_right"]
+					attack_type = all_attacks.pick_random()
+				
+				var dist = cam_1p.global_position.distance_to(last_hit_point) if is_targeting_enemy else 0.0
+				weapon_socket.release_attack(last_hit_point, is_targeting_enemy, dist, attack_type)
+				
+				if is_targeting_enemy and current_mode == PlayerMode.MELEE_DESTROYER:
+					var slash_rot = Vector3(deg_to_rad(90), 0, randf_range(-0.3, 0.3))
+					_spawn_slash_mark(last_hit_point, slash_rot)
 
 	# Вращение мыши (МЕХАНИКА «ЯБЛОКА НА ТАРЕЛКЕ»)
 	if event is InputEventMouseMotion and not is_book_open:
